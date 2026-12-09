@@ -17,9 +17,14 @@ export async function GET() {
       if (!error) result.database = "ok";
       else if (/does not exist|schema cache/i.test(error.message)) result.database = "tables_missing_run_setup_sql";
       else if (/api key|jwt|apikey/i.test(error.message)) result.database = "invalid_api_key";
-      else result.database = "error";
-    } catch {
+      else {
+        result.database = "error";
+        result.errorCode = error.code ?? null;
+        result.errorHint = String(error.message ?? "").slice(0, 120);
+      }
+    } catch (e) {
       result.database = "unreachable_or_paused";
+      result.errorHint = e instanceof Error ? e.message.slice(0, 120) : null;
     }
   } else {
     result.database = "env_vars_missing_redeploy_after_adding";
