@@ -1,26 +1,174 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fc;
+  --foreground: #0b1020;
+  --card: rgba(255, 255, 255, 0.7);
+  --card-foreground: #0b1020;
+  --muted: #eceef6;
+  --muted-foreground: #5b6378;
+  --border: rgba(15, 23, 42, 0.1);
+  --input: rgba(15, 23, 42, 0.14);
+  --ring: #8b5cf6;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f7;
+  --secondary-foreground: #0b1020;
+  --accent: #eef0f7;
+  --accent-foreground: #0b1020;
+  --glass: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --grid: rgba(15, 23, 42, 0.05);
+}
+
+.dark {
+  --background: #070b17;
+  --foreground: #e6e9f2;
+  --card: rgba(17, 24, 39, 0.6);
+  --card-foreground: #e6e9f2;
+  --muted: #141b2d;
+  --muted-foreground: #8d96ab;
+  --border: rgba(148, 163, 184, 0.12);
+  --input: rgba(148, 163, 184, 0.18);
+  --ring: #8b5cf6;
+  --primary: #a78bfa;
+  --primary-foreground: #0b1020;
+  --secondary: #141b2d;
+  --secondary-foreground: #e6e9f2;
+  --accent: #19213a;
+  --accent-foreground: #e6e9f2;
+  --glass: rgba(15, 21, 38, 0.55);
+  --glass-border: rgba(148, 163, 184, 0.12);
+  --grid: rgba(148, 163, 184, 0.06);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: rgba(139, 92, 246, 0.35);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, #a78bfa 0%, #22d3ee 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glow {
+    box-shadow:
+      0 0 0 1px rgba(139, 92, 246, 0.25),
+      0 10px 40px -10px rgba(139, 92, 246, 0.35);
+  }
+  .card-hover {
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139, 92, 246, 0.4);
+    box-shadow: 0 20px 50px -20px rgba(139, 92, 246, 0.35);
+  }
+}
+
+/* -------- Article typography (notes & blogs) -------- */
+.article {
+  @apply prose prose-slate max-w-none dark:prose-invert;
+  --tw-prose-links: #7c3aed;
+  --tw-prose-invert-links: #a78bfa;
+}
+.article :where(h2) {
+  @apply mt-12 scroll-mt-24 text-2xl font-bold tracking-tight;
+}
+.article :where(h3) {
+  @apply mt-8 scroll-mt-24;
+}
+.article :where(p, li) {
+  @apply leading-7;
+}
+.article :where(code):not(:where(pre code)) {
+  @apply rounded-md bg-violet-500/10 px-1.5 py-0.5 font-mono text-[0.85em] font-medium text-violet-700 before:content-none after:content-none dark:text-violet-300;
+}
+.article :where(pre) {
+  @apply m-0 bg-transparent p-0;
+}
+.article :where(img) {
+  @apply rounded-xl border border-border;
+}
+.article :where(hr) {
+  @apply border-border;
+}
+
+/* -------- highlight.js theme (works in both modes) -------- */
+.hljs { color: #e6e9f2; background: transparent; }
+.hljs-comment, .hljs-quote { color: #6b7493; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: #c4b5fd; }
+.hljs-string, .hljs-attr, .hljs-symbol, .hljs-bullet, .hljs-addition { color: #67e8f9; }
+.hljs-number, .hljs-literal { color: #fbbf24; }
+.hljs-title, .hljs-section, .hljs-function .hljs-title, .hljs-title.function_ { color: #f0abfc; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: #e6e9f2; }
+.hljs-deletion { color: #fca5a5; }
+.hljs-meta { color: #93c5fd; }
+
+/* -------- Animated pipeline -------- */
+@keyframes flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.flow-line {
+  stroke-dasharray: 6 6;
+  animation: flow 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-line { animation: none; }
+  html { scroll-behavior: auto; }
 }

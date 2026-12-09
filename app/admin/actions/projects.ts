@@ -1,0 +1,96 @@
+"use server";
+import { z } from "zod";
+import { assertAdmin } from "@/lib/auth";
+import { parseList, slugify } from "@/lib/utils";
+import type { ActionResult } from "@/lib/types";
+import { bool, friendlyDbError, optionalText, optionalUrl, optionalUuid, refreshSite, str } from "./_shared";
+
+const urlList = z.array(z.string().url().refine((u) => /^https?:\/\//.test(u), "http(s) only")).max(20);
+
+const projectSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200),
+  slug: z.string().trim().max(200).transform(slugify),
+  description: optionalText(2000),
+  business_problem: optionalText(20000),
+  architecture: optionalText(20000),
+  data_ingestion: optionalText(20000),
+  transformations: optionalText(20000),
+  data_quality: optionalText(20000),
+  implementation: optionalText(50000),
+  key_features: optionalText(20000),
+  future_improvements: optionalText(20000),
+  tech_stack: z.array(z.string().max(60)).max(40),
+  screenshots: urlList,
+  architecture_diagram_url: optionalUrl,
+  cover_image: optionalUrl,
+  github_url: optionalUrl,
+  demo_url: optionalUrl,
+  category_id: optionalUuid,
+  is_featured: z.boolean(),
+  is_published: z.boolean(),
+  sort_order: z.coerce.number().int().min(-1000).max(1000),
+});
+
+export async function saveProject(formData: FormData): Promise<ActionResult<{ id: string; slug: string }>> {
+  try {
+    const { supabase } = await assertAdmin();
+    const parsed = projectSchema.safeParse({
+      title: str(formData, "title"),
+      slug: str(formData, "slug") || str(formData, "title"),
+      description: str(formData, "description"),
+      business_problem: str(formData, "business_problem"),
+      architecture: str(formData, "architecture"),
+      data_ingestion: str(formData, "data_ingestion"),
+      transformations: str(formData, "transformations"),
+      data_quality: str(formData, "data_quality"),
+      implementation: str(formData, "implementation"),
+      key_features: str(formData, "key_features"),
+      future_improvements: str(formData, "future_improvements"),
+      tech_stack: parseList(formData.get("tech_stack")),
+      screenshots: parseList(formData.get("screenshots")),
+      architecture_diagram_url: str(formData, "architecture_diagram_url"),
+      cover_image: str(formData, "cover_image"),
+      github_url: str(formData, "github_url"),
+      demo_url: str(formData, "demo_url"),
+      category_id: str(formData, "category_id"),
+      is_featured: bool(formData, "is_featured"),
+      is_published: bool(formData, "is_published"),
+      sort_order: str(formData, "sort_order") || "0",
+    });
+    if (!parsed.success) return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: parsed.error.flatten().fieldErrors };
+    const id = str(formData, "id") || null;
+    const row = Object.fromEntries(Object.entries(parsed.data).map(([k, v]) => [k, v === undefined ? null : v]));
+    const res = id
+      ? await supabase.from("projects").update(row).eq("id", id).select("id,slug").single()
+      : await supabase.from("projects").insert({ ...row, source: "manual" }).select("id,slug").single();
+    if (res.error) return { ok: false, error: friendlyDbError(res.error.message) };
+    refreshSite();
+    return { ok: true, message: parsed.data.is_published ? "Saved. The project is live." : "Saved as unpublished.", data: res.data };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? friendlyDbError(e.message) : "Something went wrong." };
+  }
+}
+
+export async function setProjectFlag(id: string, field: "is_published" | "is_featured", value: boolean): Promise<ActionResult> {
+  try {
+    const { supabase } = await assertAdmin();
+    const { error } = await supabase.from("projects").update({ [field]: value }).eq("id", id);
+    if (error) return { ok: false, error: friendlyDbError(error.message) };
+    refreshSite();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed" };
+  }
+}
+
+export async function deleteProject(id: string): Promise<ActionResult> {
+  try {
+    const { supabase } = await assertAdmin();
+    const { error } = await supabase.from("projects").delete().eq("id", id);
+    if (error) return { ok: false, error: friendlyDbError(error.message) };
+    refreshSite();
+    return { ok: true, message: "Project deleted from the portfolio (the GitHub repository is untouched)." };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Failed" };
+  }
+}
