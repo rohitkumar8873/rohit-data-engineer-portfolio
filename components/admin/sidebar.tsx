@@ -2,32 +2,33 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Award, ExternalLink, FolderKanban, LayoutDashboard, LogOut, Menu, Newspaper, NotebookPen, Settings, X, Inbox, Database, UserRound, BarChart3, MessageSquareText } from "lucide-react";
+import { Award, ExternalLink, FolderKanban, LayoutDashboard, LogOut, Menu, Newspaper, NotebookPen, Settings, X, Inbox, Database, UserRound, BarChart3, MessageSquareText, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/admin/actions/auth";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { GithubIcon } from "@/components/layout/icons";
 
-const NAV = [
-  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+const NAV: { href: string; label: string; icon: React.ElementType; editor?: boolean }[] = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard, editor: true },
   { href: "/admin/analytics", label: "Visitors", icon: BarChart3 },
   { href: "/admin/profile", label: "Profile & Experience", icon: UserRound },
-  { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { href: "/admin/projects", label: "Projects", icon: FolderKanban, editor: true },
   { href: "/admin/github", label: "GitHub Projects", icon: GithubIcon },
-  { href: "/admin/notes", label: "Notes", icon: NotebookPen },
-  { href: "/admin/blogs", label: "Blogs", icon: Newspaper },
+  { href: "/admin/notes", label: "Notes", icon: NotebookPen, editor: true },
+  { href: "/admin/blogs", label: "Blogs", icon: Newspaper, editor: true },
   { href: "/admin/certifications", label: "Certifications", icon: Award },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/suggestions", label: "Suggestions", icon: MessageSquareText },
+  { href: "/admin/team", label: "Team", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-export function AdminSidebar({ email, unread, unreadSuggestions = 0 }: { email: string; unread: number; unreadSuggestions?: number }) {
+export function AdminSidebar({ email, unread, unreadSuggestions = 0, isSuperAdmin = true }: { email: string; unread: number; unreadSuggestions?: number; isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 p-3" aria-label="Admin">
-      {NAV.map((n) => {
+      {NAV.filter((n) => isSuperAdmin || n.editor).map((n) => {
         const active = pathname.startsWith(n.href);
         return (
           <Link
@@ -56,6 +57,7 @@ export function AdminSidebar({ email, unread, unreadSuggestions = 0 }: { email: 
           </button>
         </form>
         <p className="truncate px-3 pt-2 text-xs text-muted-foreground" title={email}>{email}</p>
+        <p className="px-3 text-xs text-muted-foreground">{isSuperAdmin ? "Super admin" : "Editor"}</p>
       </div>
     </nav>
   );

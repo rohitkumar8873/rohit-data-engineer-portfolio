@@ -130,6 +130,18 @@ export interface Note {
   updated_at: string;
   category?: Pick<Category, "id" | "name" | "slug" | "color"> | null;
   tags?: Tag[];
+  folder_id?: string | null;
+  chapter_number?: number | null;
+  folder?: Pick<NoteFolder, "id" | "name" | "slug"> | null;
+  author_name?: string | null;
+}
+
+export interface NoteFolder {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sort_order: number;
 }
 
 export interface BlogPost {

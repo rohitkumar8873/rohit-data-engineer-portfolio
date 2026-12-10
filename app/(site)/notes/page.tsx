@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NotebookPen } from "lucide-react";
-import { getCategories, getNotes, getNoteTags } from "@/lib/data";
+import { getCategories, getFolders, getNotes, getNoteTags } from "@/lib/data";
+import { FolderCard } from "@/components/notes/folder-card";
 import { PageHeader } from "@/components/layout/page-header";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { NoteCard } from "@/components/notes/note-card";
@@ -13,9 +14,16 @@ export const metadata: Metadata = { title: "Technical Notes", description: "A kn
 
 export default async function NotesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; tag?: string }> }) {
   const { category, q, tag } = await searchParams;
-  const [notes, categories, tags] = await Promise.all([getNotes({ category, q: q?.slice(0, 100), tag }), getCategories("note"), getNoteTags()]);
+  const filtering = Boolean(category || q || tag);
+  const [notes, categories, tags, folders] = await Promise.all([
+    getNotes({ category, q: q?.slice(0, 100), tag, unfiled: !filtering }),
+    getCategories("note"),
+    getNoteTags(),
+    filtering ? Promise.resolve({ data: [], error: null }) : getFolders(),
+  ]);
   const pinned = notes.data.filter((n) => n.is_pinned);
   const rest = notes.data.filter((n) => !n.is_pinned);
+  const hasFolders = folders.data.length > 0;
 
   return (
     <>
@@ -36,8 +44,20 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
             ))}
           </div>
         )}
-        <ErrorBanner message={notes.error} className="mb-6" />
+        <ErrorBanner message={notes.error ?? folders.error} className="mb-6" />
+        {hasFolders && (
+          <section className="mb-14" aria-labelledby="folders-heading">
+            <h2 id="folders-heading" className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Folders</h2>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {folders.data.map((f) => (
+                <FolderCard key={f.id} folder={f} />
+              ))}
+            </div>
+          </section>
+        )}
+        {hasFolders && notes.data.length > 0 && <h2 className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Other notes</h2>}
         {notes.data.length === 0 ? (
+          hasFolders ? null :
           <EmptyState icon={<NotebookPen className="h-6 w-6" />} title="No notes found" description={q || category || tag ? "Try a different search, tag or category." : "Published notes will appear here."} />
         ) : (
           <>

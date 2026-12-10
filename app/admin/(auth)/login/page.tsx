@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/auth-forms";
-import { getAdmin } from "@/lib/auth";
+import { getStaff } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Admin login", robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; reset?: string; signed_out?: string; error?: string }> }) {
   const sp = await searchParams;
-  if (!sp.error && (await getAdmin())) redirect("/admin/dashboard");
+  if (!sp.error && (await getStaff())) redirect("/admin/dashboard");
   const notice = sp.reset
     ? "Password updated. Sign in with your new password."
     : sp.signed_out

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, RefreshCw } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, RefreshCw, UserRound } from "lucide-react";
 import { ArticleRenderer, TableOfContents } from "@/components/markdown/article-renderer";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
@@ -15,6 +15,7 @@ export interface ArticleData {
   updated_at?: string | null;
   category?: { name: string; slug: string; color?: string | null } | null;
   tags?: Tag[];
+  author_name?: string | null;
 }
 
 /** Shared article layout for notes and blog posts (also used for admin preview). */
@@ -26,6 +27,9 @@ export function ArticleLayout({
   footer,
   preview = false,
   tagBase,
+  eyebrow,
+  asideTop,
+  afterContent,
 }: {
   data: ArticleData;
   backHref: string;
@@ -34,6 +38,12 @@ export function ArticleLayout({
   footer?: React.ReactNode;
   preview?: boolean;
   tagBase?: string;
+  /** Shown above the title, e.g. "PySpark › Chapter 3". */
+  eyebrow?: React.ReactNode;
+  /** Shown above the table of contents, e.g. the folder's chapter list. */
+  asideTop?: React.ReactNode;
+  /** Shown right after the article body, e.g. previous / next chapter. */
+  afterContent?: React.ReactNode;
 }) {
   return (
     <article className="mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6">
@@ -57,9 +67,11 @@ export function ArticleLayout({
             ),
           )}
         </div>
+        {eyebrow}
         <h1 className="max-w-4xl text-3xl font-bold tracking-tight sm:text-5xl">{data.title}</h1>
         {data.summary && <p className="mt-4 max-w-3xl text-lg text-muted-foreground">{data.summary}</p>}
         <div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          {data.author_name && <span className="flex items-center gap-1.5"><UserRound className="h-4 w-4" /> By {data.author_name}</span>}
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" /> {data.reading_time} min read</span>
           {data.published_at && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {formatDate(data.published_at)}</span>}
           {data.updated_at && data.published_at && new Date(data.updated_at).getTime() - new Date(data.published_at).getTime() > 86400000 && (
@@ -74,10 +86,12 @@ export function ArticleLayout({
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_240px]">
         <div className="min-w-0 max-w-3xl">
           <ArticleRenderer content={data.content} related={related} />
+          {afterContent}
           {footer}
         </div>
         <aside className="hidden lg:block">
-          <div className="sticky top-24">
+          <div className="sticky top-24 space-y-6">
+            {asideTop}
             <TableOfContents content={data.content} />
           </div>
         </aside>

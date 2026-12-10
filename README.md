@@ -24,7 +24,7 @@ No paid APIs, no OpenAI, no paid CMS or analytics.
 - Hero with typing effect and an animated medallion pipeline (Source → Ingestion → Bronze → Silver → Gold → Analytics & BI).
 - Live GitHub statistics (repos, stars, forks, followers, languages, recently pushed) — cached 1 hour.
 - Projects with categories, search, featured flag, detail pages (business problem, architecture, ingestion, transformations, data quality, key features, implementation, future improvements, screenshots, diagrams, tech stack, repo stats).
-- Notes knowledge base: categories, tags, full-text search (Postgres `tsvector`), pinned notes, related topics.
+- Notes knowledge base organised as **folders → chapters** (`/notes/folders/[slug]`), with chapter list, previous/next chapter, categories, tags, full-text search (Postgres `tsvector`), pinned notes, related topics.
 - Blog: categories, tags, search, reading time, featured post, related articles, social sharing.
 - Contact form stored in Supabase (honeypot + per-email and daily rate limits). No email API needed.
 - Optional Supabase Realtime: open pages refresh themselves when content changes.
@@ -48,6 +48,8 @@ You write plain Markdown; the site presents it as a technical article:
 - **Visitors**: unique visitors and page views today / 7 / 30 days / all time, daily chart, top pages.
 - **Profile & Experience**: upload or change the profile photo, upload or replace the resume PDF (old file is deleted automatically, last-updated date shown), add / edit / hide / delete experience entries.
 - **Suggestions**: read, mark read, delete visitor suggestions, jump to the page or its editor.
+- **Roles**: the owner is the **super admin** (full control). **Team** page adds **editors**, who can create, edit and publish only their *own* notes, blog posts and projects (and create note folders). Editors cannot delete, pin/feature, or open settings, profile, team, messages, suggestions, visitors, certifications or GitHub sync. Enforced by Postgres RLS + triggers, not only the UI.
+- **Folders**: create folders on the Notes page, then *Add chapter*; the chapter number is pre-filled and editable.
 - Notes & blogs: create, edit, delete, save draft, publish, unpublish, pin/feature, categories, tags, image upload, code/table/diagram toolbar, live split preview and full-screen preview before publishing.
 - Projects: full CRUD, publish/unpublish, feature, screenshots, architecture diagram, cover image, demo link, custom technologies.
 - **GitHub Projects**: *Sync GitHub repositories* → lists every public repo as **New / Updated on GitHub / In portfolio / Hidden**; select repos → *Import selected*; per-project *Refresh repository* → *Update project details* with a side-by-side diff. See below.
@@ -166,6 +168,8 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 Nothing switches to a paid service automatically, and no credit card is required.
 
 ## Testing status
+
+December 10 (second update): note folders/chapters and the editor role were tested locally with 64 browser/API checks (including direct API attempts by an editor to edit, delete, pin, escalate or upload outside their area), on a fresh database built from the migrations; all earlier suites re-run and pass.
 
 December 10 update: experience, resume, profile photo, suggestions, visitor counter and caching were tested locally with 44 new browser/API checks, and the 81 earlier checks were re-run and pass. Not yet checked on the live site.
 

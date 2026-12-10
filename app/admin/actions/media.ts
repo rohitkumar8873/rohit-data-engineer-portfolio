@@ -1,5 +1,5 @@
 "use server";
-import { assertAdmin } from "@/lib/auth";
+import { assertStaff } from "@/lib/auth";
 import { MEDIA_BUCKET } from "@/lib/env";
 import type { ActionResult } from "@/lib/types";
 
@@ -11,6 +11,7 @@ const TYPES: Record<string, string> = {
   "image/gif": "gif",
   "application/pdf": "pdf",
 };
+const EDITOR_FOLDERS = new Set(["notes", "blogs", "projects"]);
 const FOLDERS = new Set(["notes", "blogs", "projects", "certifications", "profile", "resume", "experience"]);
 
 /** Magic-number check so a renamed file can't pretend to be an image. */
@@ -26,10 +27,11 @@ function sniff(buf: Uint8Array): string | null {
 
 export async function uploadMedia(formData: FormData): Promise<ActionResult<{ url: string; path: string }>> {
   try {
-    const { supabase } = await assertAdmin();
+    const { supabase, isSuperAdmin } = await assertStaff();
     const file = formData.get("file");
     const folderRaw = String(formData.get("folder") ?? "notes");
     const folder = FOLDERS.has(folderRaw) ? folderRaw : "notes";
+    if (!isSuperAdmin && !EDITOR_FOLDERS.has(folder)) return { ok: false, error: "Editors can upload images for notes, blogs and projects only." };
     if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Choose a file to upload." };
     if (file.size > MAX_BYTES) return { ok: false, error: "File is larger than 5 MB (free-tier friendly limit). Compress it first." };
     const bytes = new Uint8Array(await file.arrayBuffer());

@@ -24,7 +24,7 @@ const LONG_FIELDS: { key: keyof Project; label: string; hint: string }[] = [
   { key: "future_improvements", label: "Future improvements", hint: "What you'd add next." },
 ];
 
-export function ProjectForm({ project, categories }: { project: Partial<Project>; categories: Category[] }) {
+export function ProjectForm({ project, categories, isSuperAdmin = true }: { project: Partial<Project>; categories: Category[]; isSuperAdmin?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState(project.title ?? "");
@@ -60,7 +60,7 @@ export function ProjectForm({ project, categories }: { project: Partial<Project>
 
   return (
     <div className="space-y-8">
-      {project.id && project.source === "github" && <RepoRefreshPanel projectId={project.id} lastSynced={project.last_synced_at ?? null} fullName={project.github_full_name ?? null} />}
+      {isSuperAdmin && project.id && project.source === "github" && <RepoRefreshPanel projectId={project.id} lastSynced={project.last_synced_at ?? null} fullName={project.github_full_name ?? null} />}
       <form onSubmit={onSubmit} className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           <div className="space-y-5">
@@ -103,7 +103,11 @@ export function ProjectForm({ project, categories }: { project: Partial<Project>
               <Input name="sort_order" type="number" defaultValue={project.sort_order ?? 0} />
             </Field>
             <Checkbox name="is_published" label="Published (visible on site)" defaultChecked={project.is_published ?? false} />
-            <Checkbox name="is_featured" label="Featured on home page" defaultChecked={project.is_featured ?? false} />
+            {isSuperAdmin ? (
+              <Checkbox name="is_featured" label="Featured on home page" defaultChecked={project.is_featured ?? false} />
+            ) : (
+              project.is_featured && <input type="hidden" name="is_featured" value="on" />
+            )}
           </div>
         </div>
 
@@ -172,7 +176,7 @@ export function ProjectForm({ project, categories }: { project: Partial<Project>
               View live <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           )}
-          {project.id && (
+          {isSuperAdmin && project.id && (
             <Button
               type="button"
               variant="destructive"

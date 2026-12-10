@@ -1,6 +1,6 @@
 "use server";
 import { z } from "zod";
-import { assertAdmin } from "@/lib/auth";
+import { assertAdmin, assertStaff } from "@/lib/auth";
 import { parseList, slugify } from "@/lib/utils";
 import type { ActionResult } from "@/lib/types";
 import { bool, friendlyDbError, optionalText, optionalUrl, optionalUuid, refreshSite, str } from "./_shared";
@@ -33,7 +33,7 @@ const projectSchema = z.object({
 
 export async function saveProject(formData: FormData): Promise<ActionResult<{ id: string; slug: string }>> {
   try {
-    const { supabase } = await assertAdmin();
+    const { supabase } = await assertStaff();
     const parsed = projectSchema.safeParse({
       title: str(formData, "title"),
       slug: str(formData, "slug") || str(formData, "title"),
@@ -63,7 +63,7 @@ export async function saveProject(formData: FormData): Promise<ActionResult<{ id
     const res = id
       ? await supabase.from("projects").update(row).eq("id", id).select("id,slug").single()
       : await supabase.from("projects").insert({ ...row, source: "manual" }).select("id,slug").single();
-    if (res.error) return { ok: false, error: friendlyDbError(res.error.message) };
+    if (res.error) return { ok: false, error: /0 rows|multiple \(or no\) rows/i.test(res.error.message) ? "You can only edit your own projects." : friendlyDbError(res.error.message) };
     refreshSite();
     return { ok: true, message: parsed.data.is_published ? "Saved. The project is live." : "Saved as unpublished.", data: res.data };
   } catch (e) {
@@ -73,9 +73,11 @@ export async function saveProject(formData: FormData): Promise<ActionResult<{ id
 
 export async function setProjectFlag(id: string, field: "is_published" | "is_featured", value: boolean): Promise<ActionResult> {
   try {
-    const { supabase } = await assertAdmin();
-    const { error } = await supabase.from("projects").update({ [field]: value }).eq("id", id);
+    const { supabase, isSuperAdmin } = await assertStaff();
+    if (field === "is_featured" && !isSuperAdmin) return { ok: false, error: "Only the super admin can feature projects." };
+    const { data, error } = await supabase.from("projects").update({ [field]: value }).eq("id", id).select("id");
     if (error) return { ok: false, error: friendlyDbError(error.message) };
+    if (!data?.length) return { ok: false, error: "You can only change your own projects." };
     refreshSite();
     return { ok: true };
   } catch (e) {

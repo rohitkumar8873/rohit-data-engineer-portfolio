@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Award, BarChart3, Users, Lightbulb, FileCheck2, FilePen, FolderKanban, Inbox, Newspaper, NotebookPen, Plus, Tags } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { AdminPageTitle } from "@/components/admin/page-title";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,8 +10,73 @@ export const metadata = { title: "Dashboard" };
 
 type Activity = { kind: string; title: string; href: string; at: string; detail: string };
 
-export default async function DashboardPage() {
-  const { supabase } = await requireAdmin();
+async function EditorDashboard({ supabase, userId, denied }: { supabase: Awaited<ReturnType<typeof requireStaff>>["supabase"]; userId: string; denied: boolean }) {
+  const c = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
+  const head = { count: "exact" as const, head: true };
+  const [notes, publishedNotes, posts, projects, recent] = await Promise.all([
+    c(supabase.from("notes").select("id", head).eq("author_id", userId)),
+    c(supabase.from("notes").select("id", head).eq("author_id", userId).eq("status", "published")),
+    c(supabase.from("blog_posts").select("id", head).eq("author_id", userId)),
+    c(supabase.from("projects").select("id", head).eq("author_id", userId)),
+    supabase.from("notes").select("id,title,status,updated_at").eq("author_id", userId).order("updated_at", { ascending: false }).limit(8),
+  ]);
+  const stats = [
+    { label: "My notes", value: notes, sub: `${publishedNotes} published`, icon: NotebookPen, href: "/admin/notes" },
+    { label: "My blog posts", value: posts, sub: "articles", icon: Newspaper, href: "/admin/blogs" },
+    { label: "My projects", value: projects, sub: "projects", icon: FolderKanban, href: "/admin/projects" },
+  ];
+  return (
+    <>
+      <AdminPageTitle
+        title="Dashboard"
+        description="You can create, edit and publish your own notes, blog posts and projects."
+        actions={
+          <>
+            <Link href="/admin/notes/new" className={buttonVariants({ size: "sm" })}><Plus /> New note</Link>
+            <Link href="/admin/blogs/new" className={buttonVariants({ size: "sm", variant: "outline" })}><Plus /> New post</Link>
+            <Link href="/admin/projects/new" className={buttonVariants({ size: "sm", variant: "outline" })}><Plus /> New project</Link>
+          </>
+        }
+      />
+      {denied && <p className="mb-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm">That page is only available to the super admin.</p>}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        {stats.map((s) => (
+          <Link key={s.label} href={s.href} className="glass card-hover rounded-2xl p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">{s.label}</span>
+              <s.icon className="h-4 w-4 text-violet-500" />
+            </div>
+            <p className="text-3xl font-bold tabular-nums">{s.value}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{s.sub}</p>
+          </Link>
+        ))}
+      </div>
+      <section className="glass mt-8 rounded-2xl p-6">
+        <h2 className="mb-4 font-semibold">My recent notes</h2>
+        {(recent.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nothing yet. Create your first note to get started.</p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {(recent.data ?? []).map((n) => (
+              <li key={n.id}>
+                <Link href={`/admin/notes/${n.id}`} className="flex items-center gap-3 py-3 hover:opacity-80">
+                  <Badge variant={n.status === "published" ? "success" : "secondary"} className="w-20 justify-center">{n.status}</Badge>
+                  <span className="min-w-0 flex-1 truncate text-sm">{n.title}</span>
+                  <span className="w-24 text-right text-xs text-muted-foreground">{timeAgo(n.updated_at)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const { supabase, user, isSuperAdmin } = await requireStaff();
+  const { denied } = await searchParams;
+  if (!isSuperAdmin) return <EditorDashboard supabase={supabase} userId={user.id} denied={denied === "1"} />;
   const c = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
   const head = { count: "exact" as const, head: true };
 

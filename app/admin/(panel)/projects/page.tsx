@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Eye, EyeOff, Pencil, Plus, Star, StarOff, Trash2, ExternalLink } from "lucide-react";
-import { requireAdmin } from "@/lib/auth";
+import { requireStaff } from "@/lib/auth";
 import { AdminPageTitle } from "@/components/admin/page-title";
 import { ActionButton } from "@/components/admin/action-button";
 import { Badge } from "@/components/ui/badge";
@@ -13,31 +13,33 @@ import { GithubIcon } from "@/components/layout/icons";
 export const metadata = { title: "Projects" };
 
 export default async function AdminProjectsPage() {
-  const { supabase } = await requireAdmin();
-  const { data, error } = await supabase
+  const { supabase, user, isSuperAdmin } = await requireStaff();
+  let q = supabase
     .from("projects")
-    .select("id,title,slug,is_published,is_featured,source,stars,github_url,updated_at,category:categories(name)")
+    .select("id,title,slug,is_published,is_featured,source,stars,github_url,updated_at,author_name,category:categories(name)");
+  if (!isSuperAdmin) q = q.eq("author_id", user.id);
+  const { data, error } = await q
     .order("is_featured", { ascending: false })
     .order("sort_order")
     .order("updated_at", { ascending: false });
-  const rows = (data ?? []) as unknown as { id: string; title: string; slug: string; is_published: boolean; is_featured: boolean; source: string; stars: number; github_url: string | null; updated_at: string; category: { name: string } | null }[];
+  const rows = (data ?? []) as unknown as { id: string; title: string; slug: string; is_published: boolean; is_featured: boolean; source: string; stars: number; github_url: string | null; updated_at: string; author_name: string | null; category: { name: string } | null }[];
 
   return (
     <>
       <AdminPageTitle
         title="Projects"
-        description="Add projects manually or import them from GitHub. Unpublished projects are private."
+        description={isSuperAdmin ? "Add projects manually or import them from GitHub. Unpublished projects are private." : "Your projects. Unpublished projects are private."}
         actions={
           <>
-            <Link href="/admin/github" className={buttonVariants({ size: "sm", variant: "outline" })}><GithubIcon /> Import from GitHub</Link>
+            {isSuperAdmin && <Link href="/admin/github" className={buttonVariants({ size: "sm", variant: "outline" })}><GithubIcon /> Import from GitHub</Link>}
             <Link href="/admin/projects/new" className={buttonVariants({ size: "sm" })}><Plus /> Add project</Link>
           </>
         }
       />
       {error && <p className="mb-4 text-sm text-red-500">{error.message}</p>}
       {rows.length === 0 ? (
-        <EmptyState title="No projects yet" description="Import your repositories from GitHub or add a project manually.">
-          <Link href="/admin/github" className={buttonVariants()}><GithubIcon /> Go to GitHub Projects</Link>
+        <EmptyState title="No projects yet" description={isSuperAdmin ? "Import your repositories from GitHub or add a project manually." : "Add your first project."}>
+          {isSuperAdmin ? <Link href="/admin/github" className={buttonVariants()}><GithubIcon /> Go to GitHub Projects</Link> : <Link href="/admin/projects/new" className={buttonVariants()}><Plus /> Add project</Link>}
         </EmptyState>
       ) : (
         <div className="glass overflow-x-auto rounded-2xl">
@@ -59,6 +61,7 @@ export default async function AdminProjectsPage() {
                     <div className="mt-1 flex gap-1.5">
                       {p.source === "github" && <Badge variant="outline"><GithubIcon className="h-3 w-3" /> synced</Badge>}
                       {p.is_featured && <Badge variant="warning">Featured</Badge>}
+                      {isSuperAdmin && p.author_name && <span className="text-xs text-muted-foreground">by {p.author_name}</span>}
                     </div>
                   </td>
                   <td className="hidden p-4 text-muted-foreground md:table-cell">{p.category?.name ?? "—"}</td>
@@ -71,12 +74,16 @@ export default async function AdminProjectsPage() {
                       <ActionButton variant="ghost" size="icon" title={p.is_published ? "Unpublish" : "Publish"} aria-label={p.is_published ? "Unpublish" : "Publish"} action={setProjectFlag.bind(null, p.id, "is_published", !p.is_published)} successMessage={p.is_published ? "Unpublished" : "Published — live now"}>
                         {p.is_published ? <EyeOff /> : <Eye className="text-emerald-500" />}
                       </ActionButton>
+                      {isSuperAdmin && (
                       <ActionButton variant="ghost" size="icon" title={p.is_featured ? "Unfeature" : "Feature"} aria-label={p.is_featured ? "Unfeature" : "Feature"} action={setProjectFlag.bind(null, p.id, "is_featured", !p.is_featured)}>
                         {p.is_featured ? <StarOff /> : <Star />}
                       </ActionButton>
+                      )}
+                      {isSuperAdmin && (
                       <ActionButton variant="ghost" size="icon" title="Delete" aria-label="Delete" confirm={`Delete “${p.title}” from the portfolio? The GitHub repository is not affected.`} action={deleteProject.bind(null, p.id)}>
                         <Trash2 className="text-red-500" />
                       </ActionButton>
+                      )}
                     </div>
                   </td>
                 </tr>

@@ -13,6 +13,12 @@ export function NoteCard({ note }: { note: Note }) {
             {note.category.name}
           </Badge>
         )}
+        {note.folder && (
+          <Badge variant="outline">
+            {note.folder.name}
+            {note.chapter_number != null ? ` · Ch. ${note.chapter_number}` : ""}
+          </Badge>
+        )}
         {note.is_pinned && (
           <Badge variant="warning">
             <Pin className="h-3 w-3" /> Pinned

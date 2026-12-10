@@ -2,7 +2,7 @@ import "server-only";
 import { createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { escapeLike } from "@/lib/utils";
-import type { BlogPost, Category, Certification, Experience, Note, Profile, Project, SiteSettings, Skill, Tag } from "@/lib/types";
+import type { BlogPost, Category, Certification, Experience, Note, NoteFolder, Profile, Project, SiteSettings, Skill, Tag } from "@/lib/types";
 
 /**
  * Public data access. Uses the anonymous Supabase client so Row Level
@@ -177,7 +177,7 @@ export async function getProject(slug: string) {
 }
 
 // ---------------- Notes ----------------
-const NOTE_LIST = `id,slug,title,summary,content,cover_image,status,is_pinned,reading_time,published_at,updated_at,created_at,category_id,${CATEGORY},note_tags(tag:tags(id,name,slug))`;
+const NOTE_LIST = `id,slug,title,summary,content,cover_image,status,is_pinned,reading_time,published_at,updated_at,created_at,category_id,folder_id,chapter_number,author_name,folder:note_folders(id,name,slug),${CATEGORY},note_tags(tag:tags(id,name,slug))`;
 
 type WithNoteTags = { note_tags?: { tag: Tag | null }[] };
 function mapNoteTags<T extends WithNoteTags>(row: T) {
@@ -185,10 +185,11 @@ function mapNoteTags<T extends WithNoteTags>(row: T) {
   return { ...rest, tags: (note_tags ?? []).map((t) => t.tag).filter(Boolean) as Tag[] };
 }
 
-export async function getNotes(opts: { category?: string; tag?: string; q?: string; limit?: number } = {}) {
+export async function getNotes(opts: { category?: string; tag?: string; q?: string; limit?: number; unfiled?: boolean } = {}) {
   return safe(async () => {
     const client = db();
     let query = client.from("notes").select(NOTE_LIST).eq("status", "published");
+    if (opts.unfiled) query = query.is("folder_id", null);
     if (opts.category) {
       const cat = await client.from("categories").select("id").eq("kind", "note").eq("slug", opts.category).maybeSingle();
       if (!cat.data) return [];
@@ -236,6 +237,57 @@ export async function getRelatedNotes(note: Note, limit = 4) {
   }, [] as Note[]);
 }
 
+// ---------------- Note folders ----------------
+export type FolderSummary = NoteFolder & { chapters: number; reading_time: number; updated_at: string | null };
+
+/** Folders that have at least one published chapter. */
+export async function getFolders() {
+  return safe(async () => {
+    const client = db();
+    const [folders, notes] = await Promise.all([
+      client.from("note_folders").select("id,name,slug,description,sort_order").order("sort_order").order("name"),
+      client.from("notes").select("folder_id,reading_time,updated_at").eq("status", "published").not("folder_id", "is", null),
+    ]);
+    const stats = new Map<string, { chapters: number; reading_time: number; updated_at: string | null }>();
+    for (const n of (unwrap(notes) ?? []) as { folder_id: string; reading_time: number; updated_at: string }[]) {
+      const s = stats.get(n.folder_id) ?? { chapters: 0, reading_time: 0, updated_at: null };
+      s.chapters++;
+      s.reading_time += n.reading_time ?? 0;
+      if (!s.updated_at || n.updated_at > s.updated_at) s.updated_at = n.updated_at;
+      stats.set(n.folder_id, s);
+    }
+    return ((unwrap(folders) ?? []) as NoteFolder[])
+      .filter((f) => stats.has(f.id))
+      .map((f) => ({ ...f, ...stats.get(f.id)! })) as FolderSummary[];
+  }, [] as FolderSummary[]);
+}
+
+export type Chapter = Pick<Note, "id" | "slug" | "title" | "summary" | "reading_time" | "chapter_number" | "published_at">;
+
+/** A folder and its published chapters, in chapter order. */
+export async function getFolder(slug: string) {
+  return safe(async () => {
+    const client = db();
+    const folder = unwrap(await client.from("note_folders").select("id,name,slug,description,sort_order").eq("slug", slug).maybeSingle()) as NoteFolder | null;
+    if (!folder) return null;
+    const chapters = await getChapters(folder.id);
+    return { folder, chapters };
+  }, null);
+}
+
+export async function getChapters(folderId: string) {
+  const rows = unwrap(
+    await db()
+      .from("notes")
+      .select("id,slug,title,summary,reading_time,chapter_number,published_at")
+      .eq("status", "published")
+      .eq("folder_id", folderId)
+      .order("chapter_number", { ascending: true, nullsFirst: false })
+      .order("published_at", { ascending: true }),
+  );
+  return (rows ?? []) as Chapter[];
+}
+
 export async function getNoteTags() {
   return safe(async () => {
     const rows = unwrap(await db().from("tags").select("id,name,slug,note_tags!inner(note_id)").order("name")) as unknown as (Tag & {
@@ -246,7 +298,7 @@ export async function getNoteTags() {
 }
 
 // ---------------- Blogs ----------------
-const POST_LIST = `id,slug,title,excerpt,content,cover_image,status,is_featured,reading_time,published_at,updated_at,created_at,category_id,${CATEGORY},blog_post_tags(tag:tags(id,name,slug))`;
+const POST_LIST = `id,slug,title,excerpt,content,cover_image,status,is_featured,reading_time,published_at,updated_at,created_at,category_id,author_name,${CATEGORY},blog_post_tags(tag:tags(id,name,slug))`;
 type WithPostTags = { blog_post_tags?: { tag: Tag | null }[] };
 function mapPostTags<T extends WithPostTags>(row: T) {
   const { blog_post_tags, ...rest } = row;

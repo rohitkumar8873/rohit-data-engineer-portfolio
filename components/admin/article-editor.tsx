@@ -27,11 +27,30 @@ export interface ArticleInitial {
   tags: string[];
   published_at?: string | null;
   updated_at?: string | null;
+  folder_id?: string | null;
+  chapter_number?: number | null;
+  author_id?: string | null;
 }
+
+export type FolderOption = { id: string; name: string; nextChapter: number };
 
 type Kind = "note" | "post";
 
-export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initial: ArticleInitial; categories: Category[] }) {
+export function ArticleEditor({
+  kind,
+  initial,
+  categories,
+  folders = [],
+  canFlag = true,
+  canDelete = true,
+}: {
+  kind: Kind;
+  initial: ArticleInitial;
+  categories: Category[];
+  folders?: FolderOption[];
+  canFlag?: boolean;
+  canDelete?: boolean;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [title, setTitle] = useState(initial.title);
@@ -41,6 +60,8 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
   const [content, setContent] = useState(initial.content);
   const [categoryId, setCategoryId] = useState(initial.category_id ?? "");
   const [tags, setTags] = useState(initial.tags.join(", "));
+  const [folderId, setFolderId] = useState(initial.folder_id ?? "");
+  const [chapter, setChapter] = useState(initial.chapter_number != null ? String(initial.chapter_number) : "");
   const [flag, setFlag] = useState(initial.flag);
   const [status, setStatus] = useState<ContentStatus>(initial.status);
   const [mode, setMode] = useState<"write" | "split" | "preview">("split");
@@ -92,6 +113,8 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
     fd.set("summary", summary);
     fd.set("content", content);
     fd.set("category_id", categoryId);
+    fd.set("folder_id", folderId);
+    fd.set("chapter_number", folderId ? chapter : "");
     fd.set("tags", tags);
     fd.set("status", nextStatus);
     fd.set("flag", flag ? "true" : "false");
@@ -169,6 +192,34 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
                 maxLength={200}
               />
             </Field>
+            {kind === "note" && (
+              <>
+                <Field label="Folder" hint="Group this note as a chapter inside a folder.">
+                  <Select
+                    name="folder_select"
+                    value={folderId}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      mark(setFolderId)(v);
+                      const f = folders.find((x) => x.id === v);
+                      if (f && !chapter) setChapter(String(f.nextChapter));
+                    }}
+                  >
+                    <option value="">— No folder (Other notes) —</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                {folderId && (
+                  <Field label="Chapter number" hint="Chapters are listed in this order." error={errors.chapter_number?.[0]}>
+                    <Input type="number" name="chapter_input" min={0} max={9999} value={chapter} onChange={(e) => mark(setChapter)(e.target.value)} />
+                  </Field>
+                )}
+              </>
+            )}
             <Field label="Category">
               <Select value={categoryId} onChange={(e) => mark(setCategoryId)(e.target.value)}>
                 <option value="">— None —</option>
@@ -182,7 +233,7 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
             <Field label="Tags" hint="Comma separated, e.g. scd, dimensional-modeling">
               <Input value={tags} onChange={(e) => mark(setTags)(e.target.value)} />
             </Field>
-            <Checkbox label={flagLabel} checked={flag} onChange={(e) => mark(setFlag)(e.target.checked)} />
+            {canFlag && <Checkbox label={flagLabel} checked={flag} onChange={(e) => mark(setFlag)(e.target.checked)} />}
           </div>
         </div>
 
@@ -240,6 +291,7 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
               <EyeOff /> Unpublish
             </Button>
           )}
+          {canDelete && (
           <Button
             variant="destructive"
             size="sm"
@@ -258,6 +310,7 @@ export function ArticleEditor({ kind, initial, categories }: { kind: Kind; initi
           >
             <Trash2 /> Delete
           </Button>
+          )}
         </div>
       )}
 

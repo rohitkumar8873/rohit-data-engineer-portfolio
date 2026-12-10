@@ -26,8 +26,8 @@ export async function login(_prev: ActionResult | null, formData: FormData): Pro
     const rate = /rate|too many/i.test(error.message);
     return { ok: false, error: rate ? "Too many attempts. Please wait a few minutes and try again." : "Invalid email or password." };
   }
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) {
+  const { data: role } = await supabase.rpc("my_role");
+  if (role !== "admin" && role !== "editor") {
     await supabase.auth.signOut();
     return { ok: false, error: "This account does not have administrator access." };
   }
