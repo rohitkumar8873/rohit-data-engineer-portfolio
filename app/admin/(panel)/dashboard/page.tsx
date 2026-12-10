@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award, FileCheck2, FilePen, FolderKanban, Inbox, Newspaper, NotebookPen, Plus, Tags } from "lucide-react";
+import { Award, BarChart3, Users, Lightbulb, FileCheck2, FilePen, FolderKanban, Inbox, Newspaper, NotebookPen, Plus, Tags } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
 import { AdminPageTitle } from "@/components/admin/page-title";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,7 +15,7 @@ export default async function DashboardPage() {
   const c = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
   const head = { count: "exact" as const, head: true };
 
-  const [projects, publishedProjects, notes, published, drafts, posts, categories, certs, unread, recentNotes, recentPosts, recentProjects, recentMsgs] = await Promise.all([
+  const [projects, publishedProjects, notes, published, drafts, posts, categories, certs, unread, recentNotes, recentPosts, recentProjects, recentMsgs, summary, unreadSuggestions] = await Promise.all([
     c(supabase.from("projects").select("id", head)),
     c(supabase.from("projects").select("id", head).eq("is_published", true)),
     c(supabase.from("notes").select("id", head)),
@@ -29,7 +29,10 @@ export default async function DashboardPage() {
     supabase.from("blog_posts").select("id,title,status,updated_at,created_at").order("updated_at", { ascending: false }).limit(6),
     supabase.from("projects").select("id,title,is_published,updated_at,created_at").order("updated_at", { ascending: false }).limit(6),
     supabase.from("contact_messages").select("id,name,subject,created_at").order("created_at", { ascending: false }).limit(4),
+    supabase.rpc("analytics_summary", { p_days: 30 }),
+    c(supabase.from("suggestions").select("id", head).eq("is_read", false)),
   ]);
+  const a = (summary.data ?? {}) as { visitors_total?: number; visitors_today?: number; views_today?: number; views_total?: number };
 
   const verb = (created: string, updated: string) => (Math.abs(+new Date(updated) - +new Date(created)) < 2000 ? "created" : "updated");
   const activity: Activity[] = [
@@ -42,6 +45,8 @@ export default async function DashboardPage() {
     .slice(0, 12);
 
   const stats = [
+    { label: "Total visitors", value: a.visitors_total ?? 0, sub: `${a.visitors_today ?? 0} today`, icon: Users, href: "/admin/analytics" },
+    { label: "Page views", value: a.views_total ?? 0, sub: `${a.views_today ?? 0} today`, icon: BarChart3, href: "/admin/analytics" },
     { label: "Total projects", value: projects, sub: `${publishedProjects} published`, icon: FolderKanban, href: "/admin/projects" },
     { label: "Total notes", value: notes, sub: "knowledge base", icon: NotebookPen, href: "/admin/notes" },
     { label: "Published notes", value: published, sub: "visible to public", icon: FileCheck2, href: "/admin/notes?status=published" },
@@ -50,6 +55,7 @@ export default async function DashboardPage() {
     { label: "Categories", value: categories, sub: "notes · blogs · projects", icon: Tags, href: "/admin/settings#categories" },
     { label: "Certifications", value: certs, sub: "credentials", icon: Award, href: "/admin/certifications" },
     { label: "Unread messages", value: unread, sub: "contact form", icon: Inbox, href: "/admin/messages" },
+    { label: "New suggestions", value: unreadSuggestions, sub: "from visitors", icon: Lightbulb, href: "/admin/suggestions" },
   ];
 
   return (

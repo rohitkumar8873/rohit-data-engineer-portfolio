@@ -18,8 +18,6 @@ const profileSchema = z.object({
   goals: optionalText(10000),
   location: optionalText(120),
   interests: z.array(z.string().max(60)).max(40),
-  avatar_url: optionalUrl,
-  resume_url: optionalUrl,
   github_url: optionalUrl,
   linkedin_url: optionalUrl,
   twitter_url: optionalUrl,

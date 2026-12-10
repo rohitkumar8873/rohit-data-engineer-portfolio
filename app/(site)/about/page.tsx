@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Briefcase, Compass, GraduationCap, Rocket, Target } from "lucide-react";
-import { getProfile, getSkills } from "@/lib/data";
+import { getExperiences, getProfile, getSkills } from "@/lib/data";
+import { ExperienceTimeline } from "@/components/about/experience-timeline";
 import { PageHeader } from "@/components/layout/page-header";
 import { Markdown } from "@/components/markdown/markdown";
 import { ErrorBanner } from "@/components/ui/misc";
@@ -26,7 +27,7 @@ function Block({ icon: Icon, title, children }: { icon: React.ElementType; title
 }
 
 export default async function AboutPage() {
-  const [{ data: p, error }, { data: skills }] = await Promise.all([getProfile(), getSkills()]);
+  const [{ data: p, error }, { data: skills }, { data: experiences }] = await Promise.all([getProfile(), getSkills(), getExperiences()]);
   const groups = skills.reduce<Record<string, string[]>>((acc, s) => {
     (acc[s.group_name] ??= []).push(s.name);
     return acc;
@@ -88,8 +89,14 @@ export default async function AboutPage() {
             <p className="font-medium">{p.education}</p>
             {p.university && <p className="text-muted-foreground">{p.university}</p>}
           </Block>
-          <Block icon={Briefcase} title="Work experience">
-            {p.work_experience ? <Markdown>{p.work_experience}</Markdown> : <p className="text-muted-foreground">{p.company}</p>}
+          <Block icon={Briefcase} title="Experience">
+            {experiences.length > 0 ? (
+              <ExperienceTimeline items={experiences} />
+            ) : p.work_experience ? (
+              <Markdown>{p.work_experience}</Markdown>
+            ) : (
+              <p className="text-muted-foreground">{p.company}</p>
+            )}
           </Block>
           {p.career_journey && (
             <Block icon={Rocket} title="Career journey">

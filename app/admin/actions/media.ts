@@ -11,7 +11,7 @@ const TYPES: Record<string, string> = {
   "image/gif": "gif",
   "application/pdf": "pdf",
 };
-const FOLDERS = new Set(["notes", "blogs", "projects", "certifications", "profile", "resume"]);
+const FOLDERS = new Set(["notes", "blogs", "projects", "certifications", "profile", "resume", "experience"]);
 
 /** Magic-number check so a renamed file can't pretend to be an image. */
 function sniff(buf: Uint8Array): string | null {

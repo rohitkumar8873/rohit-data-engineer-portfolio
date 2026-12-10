@@ -1,8 +1,12 @@
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { VisitTracker } from "@/components/layout/visit-tracker";
 import { getProfile, getSettings } from "@/lib/data";
 
-export const dynamic = "force-dynamic";
+// Pages are cached at Vercel's edge and rebuilt in the background at most
+// every 5 minutes. Admin saves call revalidatePath(), so edits still show
+// up immediately.
+export const revalidate = 300;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [{ data: profile }, { data: settings }] = await Promise.all([getProfile(), getSettings()]);
@@ -21,6 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         {children}
       </main>
       <Footer profile={profile} footerText={settings.footer_text} />
+      <VisitTracker />
     </div>
   );
 }

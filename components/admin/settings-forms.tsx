@@ -1,4 +1,5 @@
 "use client";
+import { keepOnSubmit } from "@/lib/use-keep-form";
 import { useActionState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
@@ -6,7 +7,6 @@ import { saveProfile, saveSettings, saveSkill, deleteSkill } from "@/app/admin/a
 import { saveCategory, deleteCategory } from "@/app/admin/actions/content";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
-import { ImageField } from "./upload-button";
 import { toast } from "./toast";
 import type { ActionResult, Category, Profile, SiteSettings, Skill } from "@/lib/types";
 
@@ -31,7 +31,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
     </Field>
   );
   return (
-    <form action={action} className="space-y-5">
+    <form onSubmit={keepOnSubmit(action)} className="space-y-5">
       <div className="grid gap-4 md:grid-cols-2">
         {t("full_name", "Name")}
         {t("headline", "Professional title / headline")}
@@ -43,7 +43,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       {t("intro", "Short introduction", 2, "Shown on the home and about pages.")}
       {t("about", "About (Markdown)", 6)}
       {t("education", "Education (Markdown)", 3)}
-      {t("work_experience", "Work experience (Markdown)", 6)}
+      {t("work_experience", "Work experience summary (Markdown, shown only if no experience entries exist)", 4)}
       {t("career_journey", "Career journey (Markdown)", 5)}
       {t("goals", "Professional goals (Markdown)", 4)}
       <Field label="Technical interests" hint="Comma separated">
@@ -55,10 +55,9 @@ export function ProfileForm({ profile }: { profile: Profile }) {
         {t("twitter_url", "X / Twitter URL")}
         {t("website_url", "Website URL")}
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <ImageField name="avatar_url" label="Profile image" folder="profile" defaultValue={profile.avatar_url} />
-        <ImageField name="resume_url" label="Resume (PDF)" folder="resume" accept="application/pdf" defaultValue={profile.resume_url} hint="Powers the “Download Resume” button. Max 5 MB." />
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Profile photo, resume and experience timeline are managed on <a href="/admin/profile" className="text-violet-500 underline">Profile &amp; Experience</a>.
+      </p>
       <Button type="submit" disabled={pending}>{pending ? <Loader2 className="animate-spin" /> : <Save />} Save profile</Button>
     </form>
   );
@@ -69,7 +68,7 @@ export function SiteSettingsForm({ settings }: { settings: SiteSettings }) {
   useToastResult(state);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
-    <form action={action} className="space-y-4">
+    <form onSubmit={keepOnSubmit(action)} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Site title" error={fe?.site_title?.[0]}><Input name="site_title" defaultValue={settings.site_title} /></Field>
         <Field label="GitHub username" error={fe?.github_username?.[0]}><Input name="github_username" defaultValue={settings.github_username} /></Field>

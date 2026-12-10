@@ -9,9 +9,15 @@ import { Markdown } from "@/components/markdown/markdown";
 import { ArticleRenderer } from "@/components/markdown/article-renderer";
 import { GithubIcon } from "@/components/layout/icons";
 import { ErrorBanner } from "@/components/ui/misc";
+import { SuggestionBox } from "@/components/layout/suggestion-box";
 import { formatDate } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Rendered on first visit, then cached (ISR) until an admin edit revalidates it.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -167,6 +173,9 @@ export default async function ProjectPage({ params }: Props) {
             </nav>
           )}
         </aside>
+      </div>
+      <div className="max-w-3xl">
+        <SuggestionBox type="project" id={p.id} />
       </div>
     </article>
   );

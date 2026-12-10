@@ -19,6 +19,8 @@ export interface Profile {
   location: string | null;
   avatar_url: string | null;
   resume_url: string | null;
+  resume_updated_at?: string | null;
+  resume_filename?: string | null;
   github_url: string | null;
   linkedin_url: string | null;
   twitter_url: string | null;
@@ -175,3 +177,41 @@ export interface SiteSettings {
 export type ActionResult<T = undefined> =
   | { ok: true; message?: string; data?: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string[] | undefined> };
+
+export const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Internship", "Contract", "Freelance", "Self-employed", "Apprenticeship", "Trainee"] as const;
+export const LOCATION_TYPES = ["On-site", "Hybrid", "Remote"] as const;
+
+export interface Experience {
+  id: string;
+  title: string;
+  company: string;
+  company_url: string | null;
+  logo_url: string | null;
+  employment_type: (typeof EMPLOYMENT_TYPES)[number] | null;
+  location: string | null;
+  location_type: (typeof LOCATION_TYPES)[number] | null;
+  start_date: string;
+  end_date: string | null;
+  is_current: boolean;
+  description: string | null;
+  skills: string[];
+  sort_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SuggestionTarget = "note" | "blog" | "project";
+
+export interface Suggestion {
+  id: string;
+  content_type: SuggestionTarget;
+  content_id: string;
+  content_title: string | null;
+  content_slug: string | null;
+  name: string;
+  email: string | null;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}

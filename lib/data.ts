@@ -2,7 +2,7 @@ import "server-only";
 import { createPublicClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { escapeLike } from "@/lib/utils";
-import type { BlogPost, Category, Certification, Note, Profile, Project, SiteSettings, Skill, Tag } from "@/lib/types";
+import type { BlogPost, Category, Certification, Experience, Note, Profile, Project, SiteSettings, Skill, Tag } from "@/lib/types";
 
 /**
  * Public data access. Uses the anonymous Supabase client so Row Level
@@ -58,7 +58,7 @@ export const DEFAULT_PROFILE: Profile = {
   avatar_url: null,
   resume_url: null,
   github_url: "https://github.com/rohitkumar8873",
-  linkedin_url: null,
+  linkedin_url: "https://www.linkedin.com/in/rohit-kumar-663684250/",
   twitter_url: null,
   website_url: null,
   public_email: "rohitkumarpiro2108@gmail.com",
@@ -128,6 +128,16 @@ export async function getCertifications() {
       unwrap(
         await db().from("certifications").select("*").eq("is_published", true).order("sort_order").order("issue_date", { ascending: false }),
       ) as Certification[],
+    [],
+  );
+}
+
+export async function getExperiences() {
+  return safe(
+    async () =>
+      unwrap(
+        await db().from("experiences").select("*").eq("is_published", true).order("is_current", { ascending: false }).order("start_date", { ascending: false }).order("sort_order"),
+      ) as Experience[],
     [],
   );
 }

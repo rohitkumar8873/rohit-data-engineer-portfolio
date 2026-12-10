@@ -5,11 +5,17 @@ import { Link2 } from "lucide-react";
 import { getNote, getRelatedNotes } from "@/lib/data";
 import { ArticleLayout } from "@/components/notes/note-article";
 import { ShareButtons } from "@/components/layout/share-buttons";
+import { SuggestionBox } from "@/components/layout/suggestion-box";
 import { ErrorBanner } from "@/components/ui/misc";
 import { SITE_URL } from "@/lib/env";
 import { excerpt } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Rendered on first visit, then cached (ISR) until an admin edit revalidates it.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -54,6 +60,7 @@ export default async function NotePage({ params }: Props) {
       footer={
         <div className="mt-12 border-t border-border pt-6">
           <ShareButtons url={`${SITE_URL}/notes/${note.slug}`} title={note.title} />
+          <SuggestionBox type="note" id={note.id} />
         </div>
       }
     />

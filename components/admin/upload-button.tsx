@@ -11,12 +11,14 @@ export function UploadButton({
   accept = "image/png,image/jpeg,image/webp,image/gif",
   label = "Upload",
   size = "sm",
+  variant = "outline",
 }: {
   folder: string;
-  onUploaded: (url: string) => void;
+  onUploaded: (url: string, file: File) => void;
   accept?: string;
   label?: string;
   size?: "sm" | "default";
+  variant?: "outline" | "default";
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -39,12 +41,12 @@ export function UploadButton({
           const res = await uploadMedia(fd);
           setBusy(false);
           if (res.ok && res.data) {
-            onUploaded(res.data.url);
+            onUploaded(res.data.url, file);
             toast("success", "Uploaded.");
           } else if (!res.ok) toast("error", res.error);
         }}
       />
-      <Button type="button" variant="outline" size={size} disabled={busy} onClick={() => ref.current?.click()}>
+      <Button type="button" variant={variant} size={size} disabled={busy} onClick={() => ref.current?.click()}>
         {busy ? <Loader2 className="animate-spin" /> : <Upload />} {label}
       </Button>
     </>

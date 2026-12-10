@@ -26,10 +26,12 @@ export async function createClient() {
 /**
  * Anonymous client with no cookies. Used for public pages so that they only
  * ever see what RLS allows the public to see (published content).
+ * Not for writes: inserts (contact, suggestions, analytics) are POSTs, which Next never caches.
  */
 export function createPublicClient() {
   return createPlainClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+    // Cached with the page (ISR). Admin saves revalidate the whole site.
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 300, tags: ["content"] } }) },
   });
 }

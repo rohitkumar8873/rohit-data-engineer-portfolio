@@ -1,5 +1,5 @@
 import "server-only";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { slugify } from "@/lib/utils";
@@ -48,8 +48,9 @@ export function friendlyDbError(message: string) {
   return message;
 }
 
-/** Content changes are visible immediately: pages are rendered per request; this also clears the client router cache. */
+/** Content changes are visible immediately: purges the cached public pages and their cached queries. */
 export function refreshSite() {
+  updateTag("content");
   revalidatePath("/", "layout");
 }
 

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Award, ExternalLink, FolderKanban, LayoutDashboard, LogOut, Menu, Newspaper, NotebookPen, Settings, X, Inbox, Database } from "lucide-react";
+import { Award, ExternalLink, FolderKanban, LayoutDashboard, LogOut, Menu, Newspaper, NotebookPen, Settings, X, Inbox, Database, UserRound, BarChart3, MessageSquareText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/admin/actions/auth";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -10,16 +10,19 @@ import { GithubIcon } from "@/components/layout/icons";
 
 const NAV = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/analytics", label: "Visitors", icon: BarChart3 },
+  { href: "/admin/profile", label: "Profile & Experience", icon: UserRound },
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
   { href: "/admin/github", label: "GitHub Projects", icon: GithubIcon },
   { href: "/admin/notes", label: "Notes", icon: NotebookPen },
   { href: "/admin/blogs", label: "Blogs", icon: Newspaper },
   { href: "/admin/certifications", label: "Certifications", icon: Award },
   { href: "/admin/messages", label: "Messages", icon: Inbox },
+  { href: "/admin/suggestions", label: "Suggestions", icon: MessageSquareText },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
-export function AdminSidebar({ email, unread }: { email: string; unread: number }) {
+export function AdminSidebar({ email, unread, unreadSuggestions = 0 }: { email: string; unread: number; unreadSuggestions?: number }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const nav = (
@@ -39,6 +42,7 @@ export function AdminSidebar({ email, unread }: { email: string; unread: number 
             <n.icon className="h-4 w-4" />
             <span className="flex-1">{n.label}</span>
             {n.href === "/admin/messages" && unread > 0 && <span className="rounded-full bg-violet-600 px-2 text-xs text-white">{unread}</span>}
+            {n.href === "/admin/suggestions" && unreadSuggestions > 0 && <span className="rounded-full bg-violet-600 px-2 text-xs text-white">{unreadSuggestions}</span>}
           </Link>
         );
       })}

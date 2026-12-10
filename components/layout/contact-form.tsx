@@ -1,4 +1,5 @@
 "use client";
+import { keepOnSubmit } from "@/lib/use-keep-form";
 import { useActionState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { sendContactMessage } from "@/app/actions/contact";
@@ -16,7 +17,7 @@ export function ContactForm() {
       </div>
     );
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form onSubmit={keepOnSubmit(action)} className="space-y-5" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Name" error={fe?.name?.[0]}>
           <Input name="name" required maxLength={120} autoComplete="name" />
