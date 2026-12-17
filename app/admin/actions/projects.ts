@@ -7,6 +7,31 @@ import { bool, friendlyDbError, optionalText, optionalUrl, optionalUuid, refresh
 
 const urlList = z.array(z.string().url().refine((u) => /^https?:\/\//.test(u), "http(s) only")).max(20);
 
+// Blank rows (no title, no text) are dropped; a row with text needs a title.
+const customSections = z.preprocess(
+  (v) =>
+    Array.isArray(v)
+      ? v.filter((c) => c && typeof c === "object" && (String((c as { title?: unknown }).title ?? "").trim() || String((c as { body?: unknown }).body ?? "").trim()))
+      : v,
+  z
+    .array(
+      z.object({
+        title: z.string().trim().min(1, "Every custom section needs a title").max(120),
+        body: z.string().trim().max(20000),
+      }),
+    )
+    .max(20, "At most 20 custom sections"),
+);
+
+function parseJson(v: FormDataEntryValue | null): unknown {
+  if (typeof v !== "string" || !v.trim()) return [];
+  try {
+    return JSON.parse(v);
+  } catch {
+    return null;
+  }
+}
+
 const projectSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(200),
   slug: z.string().trim().max(200).transform(slugify),
@@ -19,6 +44,13 @@ const projectSchema = z.object({
   implementation: optionalText(50000),
   key_features: optionalText(20000),
   future_improvements: optionalText(20000),
+  in_scope: optionalText(20000),
+  out_of_scope: optionalText(20000),
+  assumptions: optionalText(20000),
+  phases: optionalText(50000),
+  security_notes: optionalText(20000),
+  project_structure: optionalText(20000),
+  custom_sections: customSections,
   tech_stack: z.array(z.string().max(60)).max(40),
   screenshots: urlList,
   architecture_diagram_url: optionalUrl,
@@ -46,6 +78,13 @@ export async function saveProject(formData: FormData): Promise<ActionResult<{ id
       implementation: str(formData, "implementation"),
       key_features: str(formData, "key_features"),
       future_improvements: str(formData, "future_improvements"),
+      in_scope: str(formData, "in_scope"),
+      out_of_scope: str(formData, "out_of_scope"),
+      assumptions: str(formData, "assumptions"),
+      phases: str(formData, "phases"),
+      security_notes: str(formData, "security_notes"),
+      project_structure: str(formData, "project_structure"),
+      custom_sections: parseJson(formData.get("custom_sections")),
       tech_stack: parseList(formData.get("tech_stack")),
       screenshots: parseList(formData.get("screenshots")),
       architecture_diagram_url: str(formData, "architecture_diagram_url"),

@@ -46,6 +46,12 @@ export interface Tag {
   slug: string;
 }
 
+/** A write-up section the admin added by hand (title + Markdown). */
+export interface CustomSection {
+  title: string;
+  body: string;
+}
+
 export interface Project {
   id: string;
   slug: string;
@@ -58,6 +64,13 @@ export interface Project {
   data_quality: string | null;
   implementation: string | null;
   future_improvements: string | null;
+  in_scope: string | null;
+  out_of_scope: string | null;
+  assumptions: string | null;
+  phases: string | null;
+  security_notes: string | null;
+  project_structure: string | null;
+  custom_sections: CustomSection[];
   tech_stack: string[];
   screenshots: string[];
   architecture_diagram_url: string | null;

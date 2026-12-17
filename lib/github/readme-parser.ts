@@ -15,15 +15,29 @@ export interface ExtractedProject {
   implementation: string | null;
   key_features: string | null;
   future_improvements: string | null;
+  in_scope: string | null;
+  out_of_scope: string | null;
+  assumptions: string | null;
+  phases: string | null;
+  security_notes: string | null;
+  project_structure: string | null;
   tech_from_readme: string[];
   images: string[];
 }
 
 type Field = Exclude<keyof ExtractedProject, "tech_from_readme" | "images" | "overview"> | "overview" | "tech";
 
+// Order matters: the first matching rule wins, so the specific
+// sections (scope, phases, security, structure) come before the broad ones.
 const RULES: [RegExp, Field][] = [
+  [/\b(out[- ]of[- ]scope|not in scope|non[- ]goals?)\b/i, "out_of_scope"],
+  [/\b(in[- ]scope)\b|^(project )?scope$/i, "in_scope"],
+  [/\bassumptions?\b/i, "assumptions"],
+  [/^(phase|stage|milestone|sprint)s?\b|\b(phases|milestones|roadmap phases)\b/i, "phases"],
+  [/\bsecurity\b/i, "security_notes"],
+  [/\b(project|folder|directory|repo|repository|file|code|source)\s+(structure|layout|tree|organi[sz]ation)\b|^structure$/i, "project_structure"],
   [/^(overview|about|introduction|description|summary|project overview|about the project)\b/i, "overview"],
-  [/(problem|motivation|objective|goal|business case|use case|why)/i, "business_problem"],
+  [/(problem|motivation|objective|goal|business case|use case|why|purpose|used for)/i, "business_problem"],
   [/(architecture|design|data flow|pipeline flow|system design|workflow|diagram)/i, "architecture"],
   [/(ingest|source|extract|data source|dataset)/i, "data_ingestion"],
   [/(transform|processing|cleaning|etl|elt|medallion|bronze|silver|gold)/i, "transformations"],
@@ -31,8 +45,10 @@ const RULES: [RegExp, Field][] = [
   [/(feature|highlight|capabilit|what it does)/i, "key_features"],
   [/(future|roadmap|todo|to-do|improvement|next steps|enhancement)/i, "future_improvements"],
   [/(tech|stack|built with|tools|technolog|requirements|dependencies)/i, "tech"],
-  [/(implementation|how it works|approach|methodology|steps|usage|getting started|setup|installation|how to run|running|logic|details|orchestration)/i, "implementation"],
+  [/(implementation|how it works|approach|methodology|steps|usage|getting started|setup|installation|how to run|run locally|running|deploy|logic|details|orchestration)/i, "implementation"],
 ];
+
+const SINGLE_TOPIC = new Set<Field>(["in_scope", "out_of_scope", "assumptions", "security_notes", "project_structure"]);
 
 const SKIP = /(table of contents|contents|license|contributing|contributors|author|contact|acknowledg|support|badges|star history)/i;
 
@@ -99,6 +115,12 @@ export function extractFromReadme(readme: string | null | undefined): ExtractedP
     implementation: null,
     key_features: null,
     future_improvements: null,
+    in_scope: null,
+    out_of_scope: null,
+    assumptions: null,
+    phases: null,
+    security_notes: null,
+    project_structure: null,
     tech_from_readme: [],
     images: [],
   };
@@ -107,6 +129,7 @@ export function extractFromReadme(readme: string | null | undefined): ExtractedP
   const { preamble, sections } = splitSections(readme);
 
   const MAX = 19000;
+  const MAX_PHASES = 49000;
   let parentField: Field | null = null;
   let parentLevel = 0;
   for (const s of sections) {
@@ -147,11 +170,16 @@ export function extractFromReadme(readme: string | null | undefined): ExtractedP
       continue;
     }
     const existing = out[field];
-    const block = s.level >= 3 ? `${"#".repeat(Math.min(s.level, 4))} ${s.heading}\n\n${body}` : body;
+    // Phases are usually many "## Phase N: …" sections: keep each one's heading.
+    // A sub-heading that just names its own section ("### In scope") is dropped.
+    const namesSection = own === field && SINGLE_TOPIC.has(field);
+    const keepHeading = (s.level >= 3 && !namesSection) || (field === "phases" && own === "phases");
+    const block = keepHeading ? `${"#".repeat(Math.min(Math.max(s.level, 3), 4))} ${s.heading}\n\n${body}` : body;
     const merged = existing ? `${existing}\n\n${block}` : block;
-    let value = merged.length > MAX ? merged.slice(0, MAX).replace(/\n[^\n]*$/, "") : merged;
+    const limit = field === "phases" ? MAX_PHASES : MAX;
+    let value = merged.length > limit ? merged.slice(0, limit).replace(/\n[^\n]*$/, "") : merged;
     if ((value.match(/^\s*(```|~~~)/gm) ?? []).length % 2 === 1) value += "\n```";
-    out[field] = merged.length > MAX ? `${value}\n\n…` : value;
+    out[field] = merged.length > limit ? `${value}\n\n…` : value;
   }
 
   if (!out.overview) out.overview = firstParagraph(preamble) ?? (sections[0] ? firstParagraph(sections[0].body) : null);

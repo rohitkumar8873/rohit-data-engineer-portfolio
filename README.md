@@ -23,7 +23,7 @@ No paid APIs, no OpenAI, no paid CMS or analytics.
 - Dark theme by default with a light/dark toggle, glassmorphism, navy/charcoal + purple/cyan palette, responsive.
 - Hero with typing effect and an animated medallion pipeline (Source → Ingestion → Bronze → Silver → Gold → Analytics & BI).
 - Live GitHub statistics (repos, stars, forks, followers, languages, recently pushed) — cached 1 hour.
-- Projects with categories, search, featured flag, detail pages (business problem, architecture, ingestion, transformations, data quality, key features, implementation, future improvements, screenshots, diagrams, tech stack, repo stats).
+- Projects with categories, search, featured flag, detail pages (business problem, in scope, out of scope, assumptions, architecture, ingestion, transformations, data quality, key features, implementation, phases, security notes, project structure, future improvements, any number of custom sections, screenshots, diagrams, tech stack, repo stats). README headings such as *In scope*, *Out of scope*, *Assumptions*, *Phase N: …*, *Security notes* and *Project structure* fill the matching fields automatically on import and refresh.
 - Notes knowledge base organised as **folders → chapters** (`/notes/folders/[slug]`), with chapter list, previous/next chapter, categories, tags, full-text search (Postgres `tsvector`), pinned notes, related topics.
 - Blog: categories, tags, search, reading time, featured post, related articles, social sharing.
 - Contact form stored in Supabase (honeypot + per-email and daily rate limits). No email API needed.
@@ -88,7 +88,7 @@ app/
   actions/contact.ts
 components/ ui/ layout/ home/ projects/ notes/ blogs/ markdown/ admin/
 lib/ supabase/ github/ auth/ utils/ data.ts types.ts env.ts
-supabase/ migrations/ (4 SQL files) setup_all.sql config.jsonc
+supabase/ migrations/ (8 SQL files) setup_all.sql config.jsonc
 proxy.ts
 ```
 

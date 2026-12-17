@@ -13,6 +13,12 @@ export const GENERATED_FIELDS = [
   "implementation",
   "key_features",
   "future_improvements",
+  "in_scope",
+  "out_of_scope",
+  "assumptions",
+  "phases",
+  "security_notes",
+  "project_structure",
   "tech_stack",
 ] as const;
 export type GeneratedField = (typeof GENERATED_FIELDS)[number];
@@ -27,6 +33,12 @@ export const FIELD_LABELS: Record<GeneratedField, string> = {
   implementation: "Implementation details",
   key_features: "Key features",
   future_improvements: "Future improvements",
+  in_scope: "In scope",
+  out_of_scope: "Out of scope",
+  assumptions: "Assumptions",
+  phases: "Phases",
+  security_notes: "Security notes",
+  project_structure: "Project structure",
   tech_stack: "Technologies",
 };
 
@@ -46,6 +58,12 @@ export function generateFromRepo(repo: Pick<GithubRepo, "description" | "languag
     implementation: x.implementation,
     key_features: x.key_features,
     future_improvements: x.future_improvements,
+    in_scope: x.in_scope,
+    out_of_scope: x.out_of_scope,
+    assumptions: x.assumptions,
+    phases: x.phases,
+    security_notes: x.security_notes,
+    project_structure: x.project_structure,
     tech_stack: tech,
     screenshots: x.images.map((src) => absolutizeReadmeUrl(src, repo.full_name, repo.default_branch || "main")).filter((u) => /^https:\/\//.test(u)),
     categoryName: suggestCategory(tech, repo.language),

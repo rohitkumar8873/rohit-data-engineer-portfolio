@@ -2,25 +2,31 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ExternalLink, Loader2, Save, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 import { deleteProject, saveProject } from "@/app/admin/actions/projects";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { ImageField, UploadButton } from "./upload-button";
 import { MarkdownEditor } from "./markdown-editor";
 import { toast } from "./toast";
-import type { Category, Project } from "@/lib/types";
+import type { Category, CustomSection, Project } from "@/lib/types";
 import { slugify } from "@/lib/utils";
 import { RepoRefreshPanel } from "./repo-refresh";
 
 const LONG_FIELDS: { key: keyof Project; label: string; hint: string }[] = [
   { key: "business_problem", label: "Business problem", hint: "What problem does this solve, for whom?" },
+  { key: "in_scope", label: "In scope", hint: "Bullet list of what this version covers." },
+  { key: "out_of_scope", label: "Out of scope", hint: "What this version deliberately does not cover." },
+  { key: "assumptions", label: "Assumptions", hint: "Environment, data size, users, free tiers and other assumptions." },
   { key: "architecture", label: "Architecture", hint: "Describe the design. You can add a ```mermaid diagram." },
   { key: "data_ingestion", label: "Data ingestion", hint: "Sources, formats, batch/streaming, tools." },
   { key: "transformations", label: "Transformations", hint: "Bronze → Silver → Gold logic, joins, aggregations." },
   { key: "data_quality", label: "Data quality", hint: "Validation rules, expectations, deduplication, tests." },
   { key: "key_features", label: "Key features", hint: "Bullet list of the main features." },
   { key: "implementation", label: "Implementation details", hint: "Code snippets, setup, notable decisions." },
+  { key: "phases", label: "Phases", hint: "How the project was built, phase by phase. Use ### Phase 1: … headings or a table." },
+  { key: "security_notes", label: "Security notes", hint: "How secrets, access and user data are protected." },
+  { key: "project_structure", label: "Project structure", hint: "Folder layout, ideally inside a ``` code block." },
   { key: "future_improvements", label: "Future improvements", hint: "What you'd add next." },
 ];
 
@@ -34,6 +40,16 @@ export function ProjectForm({ project, categories, isSuperAdmin = true }: { proj
   const [shots, setShots] = useState<string[]>(project.screenshots ?? []);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [open, setOpen] = useState<string | null>("business_problem");
+  const [custom, setCustom] = useState<CustomSection[]>(project.custom_sections ?? []);
+  const editCustom = (i: number, patch: Partial<CustomSection>) => setCustom((list) => list.map((c, j) => (j === i ? { ...c, ...patch } : c)));
+  const moveCustom = (i: number, d: -1 | 1) =>
+    setCustom((list) => {
+      const j = i + d;
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,6 +57,7 @@ export function ProjectForm({ project, categories, isSuperAdmin = true }: { proj
     fd.set("slug", slug || slugify(title));
     for (const [k, v] of Object.entries(long)) fd.set(k, v);
     fd.set("screenshots", shots.join("\n"));
+    fd.set("custom_sections", JSON.stringify(custom));
     if (project.id) fd.set("id", project.id);
     start(async () => {
       const res = await saveProject(fd);
@@ -158,6 +175,69 @@ export function ProjectForm({ project, categories, isSuperAdmin = true }: { proj
               )}
             </div>
           ))}
+        </div>
+
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium">Custom sections</p>
+              <p className="text-xs text-muted-foreground">Add any extra section (for example Results, Lessons learned, Cost). They appear after the sections above, in this order.</p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={custom.length >= 20}
+              onClick={() => {
+                setCustom((list) => [...list, { title: "", body: "" }]);
+                setOpen(`custom-${custom.length}`);
+              }}
+            >
+              <Plus /> Add custom section
+            </Button>
+          </div>
+          {custom.map((c, i) => (
+            <div key={i} className="glass rounded-xl">
+              <div className="flex items-center gap-2 p-3">
+                <Input
+                  aria-label={`Custom section ${i + 1} title`}
+                  placeholder="Section title, e.g. Results"
+                  value={c.title}
+                  maxLength={120}
+                  onChange={(e) => editCustom(i, { title: e.target.value })}
+                  className="flex-1"
+                />
+                <span className="hidden text-xs sm:inline">{c.body.trim() ? <span className="text-emerald-500">● filled</span> : <span className="text-muted-foreground">empty</span>}</span>
+                <button type="button" aria-label="Move up" disabled={i === 0} onClick={() => moveCustom(i, -1)} className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary disabled:opacity-30">
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+                <button type="button" aria-label="Move down" disabled={i === custom.length - 1} onClick={() => moveCustom(i, 1)} className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary disabled:opacity-30">
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Remove section"
+                  onClick={() => {
+                    if (c.body.trim() && !window.confirm(`Remove the section “${c.title || "Untitled"}”? Save the project to make it permanent.`)) return;
+                    setCustom((list) => list.filter((_, j) => j !== i));
+                    setOpen(null);
+                  }}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-red-500/10 hover:text-red-500"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+                <button type="button" onClick={() => setOpen(open === `custom-${i}` ? null : `custom-${i}`)} className="rounded-md px-2 py-1 text-muted-foreground hover:bg-secondary" aria-label={open === `custom-${i}` ? "Collapse" : "Expand"}>
+                  {open === `custom-${i}` ? "−" : "+"}
+                </button>
+              </div>
+              {open === `custom-${i}` && (
+                <div className="px-4 pb-4">
+                  <MarkdownEditor value={c.body} onChange={(v) => editCustom(i, { body: v })} folder="projects" rows={12} />
+                </div>
+              )}
+            </div>
+          ))}
+          {err("custom_sections") && <p className="text-xs text-red-500">{err("custom_sections")}</p>}
         </div>
 
         {project.readme && (

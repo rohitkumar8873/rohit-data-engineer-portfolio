@@ -10,7 +10,7 @@ import { ArticleRenderer } from "@/components/markdown/article-renderer";
 import { GithubIcon } from "@/components/layout/icons";
 import { ErrorBanner } from "@/components/ui/misc";
 import { SuggestionBox } from "@/components/layout/suggestion-box";
-import { formatDate } from "@/lib/utils";
+import { formatDate, slugify } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,14 +25,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return data ? { title: data.title, description: data.description ?? undefined } : { title: "Project not found" };
 }
 
-const SECTIONS: { key: "business_problem" | "architecture" | "data_ingestion" | "transformations" | "data_quality" | "key_features" | "implementation" | "future_improvements"; title: string }[] = [
+type SectionKey =
+  | "business_problem"
+  | "in_scope"
+  | "out_of_scope"
+  | "assumptions"
+  | "architecture"
+  | "data_ingestion"
+  | "transformations"
+  | "data_quality"
+  | "key_features"
+  | "implementation"
+  | "phases"
+  | "security_notes"
+  | "project_structure"
+  | "future_improvements";
+
+const SECTIONS: { key: SectionKey; title: string }[] = [
   { key: "business_problem", title: "Business problem" },
+  { key: "in_scope", title: "In scope" },
+  { key: "out_of_scope", title: "Out of scope" },
+  { key: "assumptions", title: "Assumptions" },
   { key: "architecture", title: "Architecture" },
   { key: "data_ingestion", title: "Data ingestion" },
   { key: "transformations", title: "Transformations" },
   { key: "data_quality", title: "Data quality" },
   { key: "key_features", title: "Key features" },
   { key: "implementation", title: "Implementation details" },
+  { key: "phases", title: "Phases" },
+  { key: "security_notes", title: "Security notes" },
+  { key: "project_structure", title: "Project structure" },
   { key: "future_improvements", title: "Future improvements" },
 ];
 
@@ -42,7 +64,18 @@ export default async function ProjectPage({ params }: Props) {
   if (error) return <div className="mx-auto max-w-4xl px-4 py-20"><ErrorBanner message={error} /></div>;
   if (!p) notFound();
 
-  const present = SECTIONS.filter((s) => p[s.key]?.trim());
+  const fixed = SECTIONS.filter((s) => p[s.key]?.trim()).map((s) => ({ id: s.key as string, title: s.title, body: p[s.key] ?? "" }));
+  const used = new Set(fixed.map((s) => s.id));
+  const extra = (Array.isArray(p.custom_sections) ? p.custom_sections : [])
+    .filter((c) => c?.title?.trim() && c?.body?.trim())
+    .map((c) => {
+      const base = `s-${slugify(c.title) || "section"}`;
+      let id = base;
+      for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+      used.add(id);
+      return { id, title: c.title.trim(), body: c.body };
+    });
+  const present = [...fixed, ...extra];
   const langTotal = Object.values(p.languages ?? {}).reduce((a, b) => a + b, 0);
 
   return (
@@ -87,9 +120,9 @@ export default async function ProjectPage({ params }: Props) {
             </figure>
           )}
           {present.map((s) => (
-            <section key={s.key} id={s.key} className="scroll-mt-24">
+            <section key={s.id} id={s.id} className="scroll-mt-24">
               <h2 className="mb-4 text-2xl font-bold tracking-tight">{s.title}</h2>
-              <ArticleRenderer content={p[s.key] ?? ""} />
+              <ArticleRenderer content={s.body} />
             </section>
           ))}
           {!present.length && p.readme && (
@@ -167,7 +200,7 @@ export default async function ProjectPage({ params }: Props) {
               <p className="mb-2 font-semibold">On this page</p>
               <ul className="space-y-1">
                 {present.map((s) => (
-                  <li key={s.key}><a href={`#${s.key}`} className="text-muted-foreground hover:text-foreground">{s.title}</a></li>
+                  <li key={s.id}><a href={`#${s.id}`} className="text-muted-foreground hover:text-foreground">{s.title}</a></li>
                 ))}
               </ul>
             </nav>
