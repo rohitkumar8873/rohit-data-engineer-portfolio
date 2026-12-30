@@ -35,7 +35,7 @@ export function PhotoCard({ url, name }: { url: string | null; name: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt="Current profile photo" className="h-32 w-32 rounded-2xl border border-border object-cover" data-testid="current-photo" />
       ) : (
-        <div className="grid h-32 w-32 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-4xl font-bold text-white">{initials}</div>
+        <div className="grid h-32 w-32 place-items-center rounded-2xl bg-violet-600 text-4xl font-bold text-white">{initials}</div>
       )}
       <div className="space-y-3 text-center sm:text-left">
         <p className="text-sm text-muted-foreground">

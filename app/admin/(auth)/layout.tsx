@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div aria-hidden className="absolute left-1/2 top-1/3 -z-10 h-80 w-[600px] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[120px]" />
       <div className="w-full max-w-md">
         <Link href="/" className="mb-8 flex items-center justify-center gap-2 font-semibold">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-600 text-white">
             <Database className="h-4 w-4" />
           </span>
           Admin

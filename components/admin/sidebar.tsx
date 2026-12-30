@@ -74,7 +74,7 @@ export function AdminSidebar({ email, unread, unreadSuggestions = 0, isSuperAdmi
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-background/60 backdrop-blur lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-border px-4">
           <Link href="/admin/dashboard" className="flex items-center gap-2 font-semibold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-white"><Database className="h-4 w-4" /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-violet-600 text-white"><Database className="h-4 w-4" /></span>
             Admin
           </Link>
           <ThemeToggle />
