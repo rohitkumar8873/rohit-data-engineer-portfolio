@@ -16,7 +16,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <RealtimeRefresh tables={["projects"]} />
-      <PageHeader eyebrow="// projects" title="Projects" description="Pipelines, lakehouses and applications — each one links to its source on GitHub." />
+      <PageHeader title="Projects" description="Pipelines, lakehouses and applications — each one links to its source on GitHub." />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <FilterBar basePath="/projects" categories={categories.data} activeCategory={category} q={q} placeholder="Search projects by name, description or language…" />
         <ErrorBanner message={projects.error} className="mb-6" />

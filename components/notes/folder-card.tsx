@@ -5,7 +5,7 @@ import type { FolderSummary } from "@/lib/data";
 export function FolderCard({ folder }: { folder: FolderSummary }) {
   return (
     <article className="glass card-hover group relative flex h-full flex-col rounded-2xl p-5" data-testid="folder-card">
-      <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-violet-600/20 to-cyan-500/20 text-violet-500">
+      <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-violet-600 text-white">
         <FolderOpen className="h-5 w-5" />
       </span>
       <h3 className="text-lg font-semibold tracking-tight">

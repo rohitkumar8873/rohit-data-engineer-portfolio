@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
+import { CellPattern } from "@/components/ui/cell-pattern";
 import { Badge } from "@/components/ui/badge";
 import { excerpt, formatDate } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ export function PostCard({ post, large = false }: { post: BlogPost; large?: bool
         // eslint-disable-next-line @next/next/no-img-element
         <img src={post.cover_image} alt="" className={`object-cover ${large ? "h-56 md:h-auto md:w-1/2" : "h-44 w-full"}`} loading="lazy" />
       ) : (
-        <div className={`bg-gradient-to-br from-violet-600/30 via-indigo-600/20 to-cyan-500/30 ${large ? "h-40 md:h-auto md:w-1/2" : "h-28 w-full"}`} />
+        <CellPattern seed={post.slug} className={large ? "h-48 w-full md:h-auto md:w-1/2" : "h-36 w-full"} />
       )}
       <div className="flex flex-1 flex-col p-5">
         <div className="mb-2 flex items-center gap-2">

@@ -36,14 +36,14 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHeader eyebrow="// about" title={`About ${p.full_name}`} description={p.headline ?? undefined} />
+      <PageHeader title={`About ${p.full_name}`} description={p.headline ?? undefined} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_2fr]">
         <aside className="space-y-6">
           <div className="glass rounded-2xl p-6 text-center">
             {p.avatar_url ? (
               <RefinedPhoto src={p.avatar_url} name={p.full_name} className="mx-auto h-40 w-40 lg:h-40 lg:w-40" />
             ) : (
-              <div className="mx-auto grid h-40 w-40 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-5xl font-bold text-white">
+              <div className="mx-auto grid h-40 w-40 place-items-center rounded-2xl bg-violet-600 text-5xl font-bold text-white">
                 {p.full_name
                   .split(" ")
                   .map((x) => x[0])

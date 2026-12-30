@@ -3,12 +3,12 @@ import { motion } from "framer-motion";
 import { BarChart3, Boxes, Database, DownloadCloud, Gem, Sparkles } from "lucide-react";
 
 const STAGES = [
-  { label: "Source Systems", sub: "APIs · DBs · Files · Events", icon: Database, color: "from-slate-500 to-slate-400" },
-  { label: "Ingestion", sub: "Auto Loader · Kafka · ADF", icon: DownloadCloud, color: "from-sky-500 to-cyan-400" },
-  { label: "Bronze", sub: "Raw, append-only Delta", icon: Boxes, color: "from-amber-700 to-orange-500" },
-  { label: "Silver", sub: "Cleaned · Conformed · Deduped", icon: Sparkles, color: "from-slate-400 to-zinc-300" },
-  { label: "Gold", sub: "Business aggregates · Star schema", icon: Gem, color: "from-yellow-500 to-amber-300" },
-  { label: "Analytics & BI", sub: "Dashboards · ML · Reports", icon: BarChart3, color: "from-violet-600 to-fuchsia-500" },
+  { label: "Source Systems", sub: "APIs · DBs · Files · Events", icon: Database, color: "bg-slate-500" },
+  { label: "Ingestion", sub: "Auto Loader · Kafka · ADF", icon: DownloadCloud, color: "bg-cyan-600" },
+  { label: "Bronze", sub: "Raw, append-only Delta", icon: Boxes, color: "bg-[#b5652f]" },
+  { label: "Silver", sub: "Cleaned · Conformed · Deduped", icon: Sparkles, color: "bg-[#7d8aa3]" },
+  { label: "Gold", sub: "Business aggregates · Star schema", icon: Gem, color: "bg-[#a87606]" },
+  { label: "Analytics & BI", sub: "Dashboards · ML · Reports", icon: BarChart3, color: "bg-violet-600" },
 ];
 
 export function Pipeline() {
@@ -29,7 +29,7 @@ export function Pipeline() {
               transition={{ delay: idx * 0.12, duration: 0.4 }}
               className="flex items-center gap-3 rounded-xl border border-border bg-background/50 px-3 py-2.5"
             >
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gradient-to-br ${s.color} text-white`}>
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${s.color} text-white`}>
                 <s.icon className="h-4 w-4" />
               </span>
               <div className="min-w-0">
@@ -43,13 +43,13 @@ export function Pipeline() {
                   <line x1="12" y1="0" x2="12" y2="24" className="flow-line" stroke="url(#g)" strokeWidth="2" />
                   <defs>
                     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stopColor="#8b5cf6" />
-                      <stop offset="1" stopColor="#22d3ee" />
+                      <stop offset="0" stopColor="#7f66ff" />
+                      <stop offset="1" stopColor="#7f66ff" />
                     </linearGradient>
                   </defs>
                 </svg>
                 <motion.span
-                  className="absolute left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-cyan-400 shadow-[0_0_8px_2px_rgba(34,211,238,0.7)]"
+                  className="absolute left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-violet-500"
                   animate={{ top: ["0%", "100%"], opacity: [0, 1, 0] }}
                   transition={{ duration: 1.1, repeat: Infinity, delay: idx * 0.18, ease: "linear" }}
                 />

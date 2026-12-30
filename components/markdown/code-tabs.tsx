@@ -46,7 +46,7 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
                 )}
               >
                 {t.title ?? t.label}
-                {i === active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-violet-500 to-cyan-400" />}
+                {i === active && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-violet-500" />}
               </button>
             ))
           )}

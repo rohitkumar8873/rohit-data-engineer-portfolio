@@ -28,7 +28,7 @@ export default async function FolderPage({ params }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow="// notes folder" title={folder.name} description={folder.description ?? undefined} />
+      <PageHeader title={folder.name} description={folder.description ?? undefined} />
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
           <Link href="/notes" className="inline-flex items-center gap-1 hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All notes</Link>

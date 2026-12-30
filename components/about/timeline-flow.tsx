@@ -21,8 +21,8 @@ export function TimelineFlow({ children }: { children: ReactNode }) {
   return (
     <ol ref={ref} className="relative space-y-8 border-l border-border pl-8" data-testid="experience-timeline">
       <li aria-hidden role="presentation" className="pointer-events-none absolute inset-y-0 motion-reduce:hidden -left-px !m-0 w-px">
-        <motion.span className="absolute inset-0 origin-top bg-gradient-to-b from-violet-500 to-cyan-400" style={{ scaleY: progress }} />
-        <motion.span className="absolute left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-400 shadow-[0_0_12px_3px_rgba(34,211,238,0.6)]" style={{ top }} />
+        <motion.span className="absolute inset-0 origin-top bg-violet-500" style={{ scaleY: progress }} />
+        <motion.span className="absolute left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500 ring-4 ring-violet-500/25" style={{ top }} />
       </li>
       {children}
     </ol>

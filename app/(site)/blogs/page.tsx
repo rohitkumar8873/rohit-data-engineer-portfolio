@@ -20,7 +20,7 @@ export default async function BlogsPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <RealtimeRefresh tables={["blog_posts"]} />
-      <PageHeader eyebrow="// blog" title="Blog" description="Longer-form writing on data engineering, lakehouses and lessons from the field." />
+      <PageHeader title="Blog" description="Longer-form writing on data engineering, lakehouses and lessons from the field." />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <FilterBar basePath="/blogs" categories={categories.data} activeCategory={category} q={q} placeholder="Search articles…" extra={{ tag }} />
         <ErrorBanner message={posts.error} className="mb-6" />

@@ -53,7 +53,7 @@ export function ArticleLayout({
         </Link>
       )}
       <header className="relative mb-10 overflow-hidden rounded-3xl border border-border p-8 sm:p-12">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-600/20 via-indigo-600/10 to-cyan-500/20" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-violet-600/10" />
         <div aria-hidden className="bg-grid absolute inset-0 -z-10 opacity-60" />
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {data.category && <Badge>{data.category.name}</Badge>}

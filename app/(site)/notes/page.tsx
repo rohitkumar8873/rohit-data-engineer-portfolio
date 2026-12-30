@@ -29,7 +29,7 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <RealtimeRefresh tables={["notes"]} />
-      <PageHeader eyebrow="// knowledge base" title="Technical Notes" description="Concise, structured notes on the data engineering stack — written for revision and interviews." />
+      <PageHeader title="Technical Notes" description="Concise, structured notes on the data engineering stack — written for revision and interviews." />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <FilterBar basePath="/notes" categories={categories.data} activeCategory={category} q={q} placeholder="Search notes (full-text)…" extra={{ tag }} />
         {tags.data.length > 0 && (

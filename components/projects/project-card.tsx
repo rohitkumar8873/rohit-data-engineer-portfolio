@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import type { Project } from "@/lib/types";
+import { CellPattern } from "@/components/ui/cell-pattern";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { GithubIcon } from "@/components/layout/icons";
@@ -8,7 +9,8 @@ import { GithubIcon } from "@/components/layout/icons";
 export function ProjectCard({ project }: { project: Project }) {
   const updated = project.github_pushed_at ?? project.updated_at;
   return (
-    <article className="glass card-hover group relative flex h-full flex-col rounded-2xl p-6">
+    <article className="glass card-hover group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 pt-0">
+      <CellPattern seed={project.slug} rows={4} className="-mx-6 mb-5 h-24 w-[calc(100%+3rem)] max-w-none" />
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {project.category && <Badge>{project.category.name}</Badge>}
@@ -20,7 +22,7 @@ export function ProjectCard({ project }: { project: Project }) {
           </a>
         )}
       </div>
-      <h3 className="text-lg font-semibold tracking-tight">
+      <h3 className="text-xl font-semibold tracking-tight">
         <Link href={`/projects/${project.slug}`} className="after:absolute after:inset-0">
           {project.title}
         </Link>

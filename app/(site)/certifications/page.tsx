@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Award, BadgeCheck, ExternalLink } from "lucide-react";
+import { Award, ExternalLink } from "lucide-react";
 import { getCertifications } from "@/lib/data";
 import { Batch } from "@/components/ui/batch";
+import { CellPattern } from "@/components/ui/cell-pattern";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorBanner } from "@/components/ui/misc";
@@ -15,7 +16,7 @@ export default async function CertificationsPage() {
   const { data: certs, error } = await getCertifications();
   return (
     <>
-      <PageHeader eyebrow="// credentials" title="Certifications" description="Professional certifications and their verification links." />
+      <PageHeader title="Certifications" description="Professional certifications and their verification links." />
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <ErrorBanner message={error} className="mb-6" />
         {certs.length === 0 ? (
@@ -28,9 +29,7 @@ export default async function CertificationsPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={c.image_url} alt={`${c.name} certificate`} className="h-44 w-full bg-white/5 object-contain p-4" loading="lazy" />
                 ) : (
-                  <div className="grid h-32 place-items-center bg-gradient-to-br from-violet-600/20 to-cyan-500/20">
-                    <BadgeCheck className="h-12 w-12 text-violet-500" />
-                  </div>
+                  <CellPattern seed={c.name} className="h-32 w-full" />
                 )}
                 <div className="flex flex-1 flex-col p-5">
                   <Badge variant={STATUS[c.status].v} className="mb-3 self-start">{STATUS[c.status].label}</Badge>

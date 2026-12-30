@@ -14,7 +14,7 @@ export default async function ContactPage() {
   const email = p.public_email || p.email;
   return (
     <>
-      <PageHeader eyebrow="// contact" title="Let's talk data" description="Questions about a project, a role, or data engineering in general? Send a message." />
+      <PageHeader title="Let's talk data" description="Questions about a project, a role, or data engineering in general? Send a message." />
       <Batch className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_320px]">
         <div className="glass rounded-2xl p-6 sm:p-8">
           <ContactForm />

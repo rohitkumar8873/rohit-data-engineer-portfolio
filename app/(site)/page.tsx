@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Download, FolderGit2, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, FolderGit2, Mail } from "lucide-react";
 import { getCounts, getNotes, getPosts, getProfile, getProjects, getSettings, getSkills } from "@/lib/data";
 import { Typing } from "@/components/home/typing";
 import { DataWordmark } from "@/components/home/data-wordmark";
@@ -14,6 +14,7 @@ import { NoteCard } from "@/components/notes/note-card";
 import { PostCard } from "@/components/blogs/post-card";
 import { buttonVariants } from "@/components/ui/button";
 import { ErrorBanner, SectionHeading, Skeleton } from "@/components/ui/misc";
+import { Batch } from "@/components/ui/batch";
 import { FadeIn } from "@/components/ui/motion";
 import { GithubIcon, LinkedinIcon } from "@/components/layout/icons";
 import { RealtimeRefresh } from "@/components/layout/realtime-refresh";
@@ -41,29 +42,20 @@ export default async function HomePage() {
     <>
       <RealtimeRefresh tables={["projects", "notes", "blog_posts"]} />
       {/* HERO */}
-      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-14">
+      <section className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 md:pt-20">
         <h1 className="sr-only">{s.hero_greeting}</h1>
-        {greeting && <p aria-hidden className="mb-3 text-xl font-medium text-muted-foreground sm:text-2xl">{greeting}</p>}
+        {error && <ErrorBanner message={error} className="mb-6" />}
+        {greeting && <p aria-hidden className="mb-3 text-2xl font-medium sm:text-3xl">{greeting}</p>}
         <DataWordmark name={p.full_name} photo={p.avatar_url ? <RefinedPhoto src={p.avatar_url} name={p.full_name} /> : null} />
-      </section>
-      <section className="mx-auto grid max-w-6xl items-start gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.25fr_1fr]">
-        <div>
-          {error && <ErrorBanner message={error} className="mb-6" />}
+        <div className="mt-10 grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-end">
           <FadeIn>
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1 font-mono text-xs text-muted-foreground backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {p.company ? `Data Engineer @ ${p.company}` : "Data Engineer"}
+            <p className="max-w-2xl text-2xl font-medium leading-snug tracking-tight sm:text-3xl">{s.hero_tagline}</p>
+            <p className="mt-5 min-h-12 text-base text-muted-foreground sm:min-h-6">
+              Currently building <Typing phrases={s.typing_phrases} />
             </p>
           </FadeIn>
           <FadeIn delay={0.1}>
-            <p className="max-w-xl text-lg text-muted-foreground">{s.hero_tagline}</p>
-            <p className="mt-4 text-base">
-              Currently building <Typing phrases={s.typing_phrases} />
-            </p>
-            {p.headline && <p className="mt-4 font-mono text-xs text-muted-foreground">{p.headline}</p>}
-          </FadeIn>
-          <FadeIn delay={0.15}>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 lg:justify-end">
               <Link href="/projects" className={buttonVariants({ size: "lg" })}>
                 <FolderGit2 /> Explore Projects
               </Link>
@@ -76,7 +68,7 @@ export default async function HomePage() {
                 </a>
               )}
             </div>
-            <div className="mt-6 flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="mt-5 flex items-center gap-5 text-sm text-muted-foreground lg:justify-end">
               {p.github_url && (
                 <a href={p.github_url} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
                   <GithubIcon /> GitHub
@@ -95,47 +87,50 @@ export default async function HomePage() {
             </div>
           </FadeIn>
         </div>
-        <FadeIn delay={0.2}>
-          <Pipeline />
-        </FadeIn>
       </section>
 
-      {/* QUICK COUNTS */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { label: "Projects", value: counts.data.projects, href: "/projects" },
-            { label: "Technical notes", value: counts.data.notes, href: "/notes" },
-            { label: "Blog posts", value: counts.data.posts, href: "/blogs" },
-          ].map((c) => (
-            <Link key={c.label} href={c.href} className="glass card-hover rounded-2xl p-5 text-center">
-              <p className="text-3xl font-bold tabular-nums text-gradient"><CountUp value={c.value} /></p>
-              <p className="text-xs text-muted-foreground sm:text-sm">{c.label}</p>
-            </Link>
-          ))}
+      {/* OVERVIEW: pipeline, role, counts and skills in one grid */}
+      <section aria-label="Overview" className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-4 lg:grid-cols-[1fr_1.35fr]">
+          <Pipeline />
+          <Batch className="grid grid-cols-3 gap-3 sm:gap-4 lg:grid-rows-[auto_1fr_auto]">
+            <div className="col-span-3 rounded-3xl bg-cyan-300 p-6 text-[#14151d] sm:p-8">
+              <p className="text-2xl font-bold tracking-tight sm:text-3xl">{p.company ? `Data Engineer @ ${p.company}` : "Data Engineer"}</p>
+              {p.headline && <p className="mt-3 text-sm sm:text-base">{p.headline}</p>}
+            </div>
+            {[
+              { label: "Projects", value: counts.data.projects, href: "/projects", tone: "bg-violet-600 text-white" },
+              { label: "Technical notes", value: counts.data.notes, href: "/notes", tone: "bg-[#f4bd3a] text-[#14151d]" },
+              { label: "Blog posts", value: counts.data.posts, href: "/blogs", tone: "bg-foreground text-background" },
+            ].map((c) => (
+              <Link key={c.label} href={c.href} className={`group flex min-h-36 flex-col justify-between rounded-3xl p-4 sm:p-6 ${c.tone}`}>
+                <ArrowUpRight aria-hidden className="h-5 w-5 self-end transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                <span>
+                  <span className="block font-pixel text-5xl leading-none sm:text-7xl"><CountUp value={c.value} /></span>
+                  <span className="mt-2 block text-xs sm:text-sm">{c.label}</span>
+                </span>
+              </Link>
+            ))}
+            {skills.data.length > 0 && (
+              <div className="glass col-span-3 rounded-3xl p-6">
+                <h2 className="mb-4 font-semibold">Technologies I work with</h2>
+                <div className="flex flex-wrap gap-2">
+                  {skills.data.map((sk) => (
+                    <span key={sk.id} className="rounded-full bg-secondary px-3.5 py-1.5 text-sm">
+                      {sk.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </Batch>
         </div>
       </section>
-
-      {/* SKILLS */}
-      {skills.data.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-          <SectionHeading eyebrow="// toolkit" title="Technologies I work with" />
-          <QueryReveal query="SELECT name FROM skills;">
-            <div className="flex flex-wrap gap-2">
-              {skills.data.map((sk) => (
-                <span key={sk.id} className="glass rounded-full px-4 py-2 text-sm">
-                  {sk.name}
-                </span>
-              ))}
-            </div>
-          </QueryReveal>
-        </section>
-      )}
 
       {/* PROJECTS */}
       <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
         <div className="flex items-end justify-between gap-4">
-          <SectionHeading eyebrow="// projects" title={featured.length ? "Featured projects" : "Projects"} description="Synced from GitHub and curated from the admin dashboard." />
+          <SectionHeading title={featured.length ? "Featured projects" : "Projects"} description="Synced from GitHub and curated from the admin dashboard." />
           <Link href="/projects" className="mb-10 hidden items-center gap-1 text-sm text-violet-500 hover:underline sm:flex">
             All projects <ArrowRight className="h-4 w-4" />
           </Link>
@@ -156,7 +151,7 @@ export default async function HomePage() {
       {/* GITHUB STATS */}
       {s.show_github_stats && (
         <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
-          <SectionHeading eyebrow="// github" title="Live GitHub activity" description={`Fetched from the public GitHub API for @${s.github_username}.`} />
+          <SectionHeading title="Live GitHub activity" description={`Fetched from the public GitHub API for @${s.github_username}.`} />
           <Suspense fallback={<Skeleton className="h-64 w-full" />}>
             <GithubStatsSection username={s.github_username} />
           </Suspense>
@@ -167,7 +162,7 @@ export default async function HomePage() {
       {notes.data.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
           <div className="flex items-end justify-between gap-4">
-            <SectionHeading eyebrow="// knowledge base" title="Latest technical notes" />
+            <SectionHeading title="Latest technical notes" />
             <Link href="/notes" className="mb-10 hidden items-center gap-1 text-sm text-violet-500 hover:underline sm:flex">
               All notes <ArrowRight className="h-4 w-4" />
             </Link>
@@ -186,7 +181,7 @@ export default async function HomePage() {
       {posts.data.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
           <div className="flex items-end justify-between gap-4">
-            <SectionHeading eyebrow="// blog" title="From the blog" />
+            <SectionHeading title="From the blog" />
             <Link href="/blogs" className="mb-10 hidden items-center gap-1 text-sm text-violet-500 hover:underline sm:flex">
               All posts <ArrowRight className="h-4 w-4" />
             </Link>

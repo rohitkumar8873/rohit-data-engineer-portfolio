@@ -36,7 +36,6 @@ const ease = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const rgb = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(mix(v, b[i], t)));
 const SLATE = [125, 140, 165], BRONZE = [205, 122, 62], SILVER = [176, 190, 212], GOLD = [250, 196, 60];
-const VIOLET = [167, 139, 250], CYAN = [34, 211, 238];
 
 /** Reads the letter shapes of the rendered words and returns the cells that fill them. */
 function buildCells(stage: HTMLElement, words: HTMLElement[], width: number, height: number) {
@@ -126,6 +125,7 @@ export function DataWordmark({ name, photo }: { name: string; photo?: React.Reac
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     const mono = getComputedStyle(document.body).getPropertyValue("--font-geist-mono") || "monospace";
+    const ink = (getComputedStyle(host).color.match(/[\d.]+/g) ?? ["127", "102", "255"]).slice(0, 3).map(Number);
     let start = 0, shown = -1;
     setPhase("playing");
 
@@ -158,7 +158,7 @@ export function DataWordmark({ name, photo }: { name: string; photo?: React.Reac
           x = mix(x, c.goldX, serve);
           y = mix(y, c.goldY, serve);
           const polish = ease((t - 3.2 - c.hue * 0.4) / 0.3);
-          color = rgb(rgb(color, GOLD, serve), rgb(VIOLET, CYAN, c.hue), polish);
+          color = rgb(rgb(color, GOLD, serve), ink, polish);
         }
         if (alpha <= 0.01) continue;
         ctx.globalAlpha = alpha;
