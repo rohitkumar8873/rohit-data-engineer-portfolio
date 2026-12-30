@@ -37,8 +37,8 @@ export function ProjectCard({ project }: { project: Project }) {
           ))}
         </div>
       )}
-      <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-muted-foreground">
-        <div className="flex items-center gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-3 whitespace-nowrap">
           {project.language && (
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-cyan-400" />
@@ -56,7 +56,7 @@ export function ProjectCard({ project }: { project: Project }) {
             </>
           )}
         </div>
-        <span className="flex items-center gap-1">
+        <span className="ml-auto flex items-center gap-1 whitespace-nowrap">
           {updated && `Updated ${formatDate(updated)}`}
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>
