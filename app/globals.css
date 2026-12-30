@@ -172,3 +172,101 @@
   .flow-line { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+
+/* -------- Hero wordmark: raw -> bronze -> silver -> gold -------- */
+.wordmark-box {
+  container-type: inline-size;
+}
+.wordmark-text {
+  display: block;
+  font-size: min(8.5rem, calc(100cqi / (var(--word) * 0.68)));
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(90deg, #a78bfa 0%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: opacity 0.4s ease;
+}
+/* Wide enough for the whole name on one line */
+@container (min-width: 36rem) {
+  .wordmark-text {
+    font-size: min(8.5rem, calc(100cqi / (var(--chars) * 0.58)));
+    white-space: nowrap;
+  }
+}
+/* Until the intro starts the name is faint; if JavaScript is slow or fails, CSS shows it. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .photo-wait,
+  .wordmark-text[data-phase="waiting"] {
+    opacity: 0.07;
+    animation: wordmark-settle 0.45s ease 2.5s forwards;
+  }
+}
+.wordmark-text[data-phase="playing"] {
+  opacity: 0.07;
+  animation: wordmark-settle 0.45s ease 3.8s forwards;
+}
+@keyframes wordmark-settle {
+  to { opacity: 1; }
+}
+.wordmark-stage {
+  opacity: 0.4;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+.wordmark-stage[data-on="true"] { opacity: 1; }
+.wordmark-stage[data-on="true"][data-stage="bronze"] { color: #c2703a; }
+.wordmark-stage[data-on="true"][data-stage="silver"] { color: #8b9bb8; }
+.wordmark-stage[data-on="true"][data-stage="gold"] { color: #c98a0a; }
+.dark .wordmark-stage[data-on="true"][data-stage="gold"] { color: #fac43c; }
+
+/* -------- Sections revealed as a query result -------- */
+.query-reveal { position: relative; }
+.query-reveal-table,
+.query-reveal-line {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.query-reveal-table {
+  inset: 0;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  border: 1px dashed var(--input);
+  border-radius: 1rem;
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: calc(100% / 6) 3.25rem;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+.query-reveal-line {
+  top: -0.5rem;
+  bottom: -0.5rem;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent, #22d3ee 15%, #a78bfa 85%, transparent);
+  box-shadow: 0 0 22px 3px rgba(34, 211, 238, 0.45);
+}
+.query-reveal[data-scan] .query-reveal-body { clip-path: inset(-2rem 100% -2rem -2rem); }
+.query-reveal[data-scan] .query-reveal-table { opacity: 1; clip-path: inset(0); }
+.query-reveal[data-scan="run"] .query-reveal-body { animation: query-body 1.15s cubic-bezier(0.6, 0, 0.25, 1) 0.6s forwards; }
+.query-reveal[data-scan="run"] .query-reveal-table { animation: query-table 1.15s cubic-bezier(0.6, 0, 0.25, 1) 0.6s forwards; }
+.query-reveal[data-scan="run"] .query-reveal-line { animation: query-line 1.15s cubic-bezier(0.6, 0, 0.25, 1) 0.6s forwards; }
+.query-reveal[data-scan="run"] code {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: query-type 0.55s steps(24) both;
+}
+@keyframes query-body { to { clip-path: inset(-2rem 0 -2rem -2rem); } }
+@keyframes query-table { to { clip-path: inset(0 0 0 100%); } }
+@keyframes query-line {
+  0% { left: 0; opacity: 1; }
+  90% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes query-type { from { max-width: 0; } to { max-width: 24rem; } }

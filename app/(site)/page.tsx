@@ -3,6 +3,10 @@ import { Suspense } from "react";
 import { ArrowRight, Download, FolderGit2, Mail } from "lucide-react";
 import { getCounts, getNotes, getPosts, getProfile, getProjects, getSettings, getSkills } from "@/lib/data";
 import { Typing } from "@/components/home/typing";
+import { DataWordmark } from "@/components/home/data-wordmark";
+import { RefinedPhoto } from "@/components/home/refined-photo";
+import { QueryReveal } from "@/components/home/query-reveal";
+import { CountUp } from "@/components/home/count-up";
 import { Pipeline } from "@/components/home/pipeline";
 import { GithubStatsSection } from "@/components/home/github-stats";
 import { ProjectCard } from "@/components/projects/project-card";
@@ -29,13 +33,20 @@ export default async function HomePage() {
   const error = settings.error ?? profile.error ?? projects.error;
   const featured = projects.data.filter((x) => x.is_featured);
   const showProjects = (featured.length ? featured : projects.data).slice(0, 6);
+  // "Hi, I'm Rohit Kumar." -> "Hi, I'm": the name itself is the large wordmark below it.
+  const greeting = s.hero_greeting.split(p.full_name)[0].trim();
   const email = p.public_email || p.email;
 
   return (
     <>
       <RealtimeRefresh tables={["projects", "notes", "blog_posts"]} />
       {/* HERO */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 md:pt-20 lg:grid-cols-[1.25fr_1fr]">
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 md:pt-14">
+        <h1 className="sr-only">{s.hero_greeting}</h1>
+        {greeting && <p aria-hidden className="mb-3 text-xl font-medium text-muted-foreground sm:text-2xl">{greeting}</p>}
+        <DataWordmark name={p.full_name} photo={p.avatar_url ? <RefinedPhoto src={p.avatar_url} name={p.full_name} /> : null} />
+      </section>
+      <section className="mx-auto grid max-w-6xl items-start gap-12 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[1.25fr_1fr]">
         <div>
           {error && <ErrorBanner message={error} className="mb-6" />}
           <FadeIn>
@@ -44,15 +55,8 @@ export default async function HomePage() {
               {p.company ? `Data Engineer @ ${p.company}` : "Data Engineer"}
             </p>
           </FadeIn>
-          <FadeIn delay={0.05}>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              {s.hero_greeting.split(p.full_name)[0]}
-              {s.hero_greeting.includes(p.full_name) ? <span className="text-gradient">{p.full_name}</span> : null}
-              {s.hero_greeting.split(p.full_name)[1] ?? ""}
-            </h1>
-          </FadeIn>
           <FadeIn delay={0.1}>
-            <p className="mt-6 max-w-xl text-lg text-muted-foreground">{s.hero_tagline}</p>
+            <p className="max-w-xl text-lg text-muted-foreground">{s.hero_tagline}</p>
             <p className="mt-4 text-base">
               Currently building <Typing phrases={s.typing_phrases} />
             </p>
@@ -105,7 +109,7 @@ export default async function HomePage() {
             { label: "Blog posts", value: counts.data.posts, href: "/blogs" },
           ].map((c) => (
             <Link key={c.label} href={c.href} className="glass card-hover rounded-2xl p-5 text-center">
-              <p className="text-3xl font-bold tabular-nums text-gradient">{c.value}</p>
+              <p className="text-3xl font-bold tabular-nums text-gradient"><CountUp value={c.value} /></p>
               <p className="text-xs text-muted-foreground sm:text-sm">{c.label}</p>
             </Link>
           ))}
@@ -116,13 +120,15 @@ export default async function HomePage() {
       {skills.data.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-24 sm:px-6">
           <SectionHeading eyebrow="// toolkit" title="Technologies I work with" />
-          <div className="flex flex-wrap gap-2">
-            {skills.data.map((sk) => (
-              <span key={sk.id} className="glass rounded-full px-4 py-2 text-sm">
-                {sk.name}
-              </span>
-            ))}
-          </div>
+          <QueryReveal query="SELECT name FROM skills;">
+            <div className="flex flex-wrap gap-2">
+              {skills.data.map((sk) => (
+                <span key={sk.id} className="glass rounded-full px-4 py-2 text-sm">
+                  {sk.name}
+                </span>
+              ))}
+            </div>
+          </QueryReveal>
         </section>
       )}
 
@@ -135,11 +141,13 @@ export default async function HomePage() {
           </Link>
         </div>
         {showProjects.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {showProjects.map((pr) => (
-              <ProjectCard key={pr.id} project={pr} />
-            ))}
-          </div>
+          <QueryReveal query="SELECT * FROM projects;">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {showProjects.map((pr) => (
+                <ProjectCard key={pr.id} project={pr} />
+              ))}
+            </div>
+          </QueryReveal>
         ) : (
           <p className="text-sm text-muted-foreground">Projects will appear here once they are published from the admin dashboard.</p>
         )}
@@ -164,11 +172,13 @@ export default async function HomePage() {
               All notes <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {notes.data.map((n) => (
-              <NoteCard key={n.id} note={n} />
-            ))}
-          </div>
+          <QueryReveal query="SELECT * FROM notes;">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {notes.data.map((n) => (
+                <NoteCard key={n.id} note={n} />
+              ))}
+            </div>
+          </QueryReveal>
         </section>
       )}
 
@@ -181,11 +191,13 @@ export default async function HomePage() {
               All posts <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {posts.data.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
+          <QueryReveal query="SELECT * FROM blog_posts;">
+            <div className="grid gap-5 md:grid-cols-3">
+              {posts.data.map((post) => (
+                <PostCard key={post.id} post={post} />
+              ))}
+            </div>
+          </QueryReveal>
         </section>
       )}
     </>
