@@ -1,4 +1,5 @@
 import { Briefcase, MapPin } from "lucide-react";
+import { TimelineFlow } from "@/components/about/timeline-flow";
 import { Markdown } from "@/components/markdown/markdown";
 import type { Experience } from "@/lib/types";
 import { experienceRange } from "@/lib/utils/experience";
@@ -6,9 +7,9 @@ import { experienceRange } from "@/lib/utils/experience";
 /** LinkedIn-style experience list: logo, title, company · type, dates · duration, location, description, skills. */
 export function ExperienceTimeline({ items }: { items: Experience[] }) {
   return (
-    <ol className="relative space-y-8 border-l border-border pl-8" data-testid="experience-timeline">
+    <TimelineFlow>
       {items.map((x) => (
-        <li key={x.id} className="relative">
+        <li key={x.id} data-stop className="relative">
           <span className="absolute -left-[3.05rem] top-0 grid h-10 w-10 place-items-center overflow-hidden rounded-lg border border-border bg-background">
             {x.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -40,6 +41,6 @@ export function ExperienceTimeline({ items }: { items: Experience[] }) {
           )}
         </li>
       ))}
-    </ol>
+    </TimelineFlow>
   );
 }

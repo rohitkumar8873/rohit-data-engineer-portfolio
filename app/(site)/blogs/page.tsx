@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Newspaper } from "lucide-react";
 import { getCategories, getPosts } from "@/lib/data";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { PostCard } from "@/components/blogs/post-card";
@@ -32,11 +33,11 @@ export default async function BlogsPage({ searchParams }: { searchParams: Promis
                 <PostCard post={featured} large />
               </div>
             )}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Batch className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((p) => (
                 <PostCard key={p.id} post={p} />
               ))}
-            </div>
+            </Batch>
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Award, BadgeCheck, ExternalLink } from "lucide-react";
 import { getCertifications } from "@/lib/data";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorBanner } from "@/components/ui/misc";
@@ -20,7 +21,7 @@ export default async function CertificationsPage() {
         {certs.length === 0 ? (
           <EmptyState icon={<Award className="h-6 w-6" />} title="No certifications published yet" />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <Batch className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {certs.map((c) => (
               <article key={c.id} className="glass card-hover flex flex-col overflow-hidden rounded-2xl">
                 {c.image_url ? (
@@ -49,7 +50,7 @@ export default async function CertificationsPage() {
                 </div>
               </article>
             ))}
-          </div>
+          </Batch>
         )}
       </div>
     </>

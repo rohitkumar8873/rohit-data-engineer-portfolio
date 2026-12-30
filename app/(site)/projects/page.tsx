@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FolderGit2 } from "lucide-react";
 import { getCategories, getProjects } from "@/lib/data";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { ProjectCard } from "@/components/projects/project-card";
@@ -20,11 +21,11 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         <FilterBar basePath="/projects" categories={categories.data} activeCategory={category} q={q} placeholder="Search projects by name, description or language…" />
         <ErrorBanner message={projects.error} className="mb-6" />
         {projects.data.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Batch className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {projects.data.map((p) => (
               <ProjectCard key={p.id} project={p} />
             ))}
-          </div>
+          </Batch>
         ) : (
           <EmptyState icon={<FolderGit2 className="h-6 w-6" />} title="No projects found" description={q || category ? "Try a different search or category." : "Projects appear here once published from the admin dashboard."} />
         )}

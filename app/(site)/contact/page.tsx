@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mail } from "lucide-react";
 import { getProfile } from "@/lib/data";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { ContactForm } from "@/components/layout/contact-form";
 import { GithubIcon, LinkedinIcon } from "@/components/layout/icons";
@@ -14,7 +15,7 @@ export default async function ContactPage() {
   return (
     <>
       <PageHeader eyebrow="// contact" title="Let's talk data" description="Questions about a project, a role, or data engineering in general? Send a message." />
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_320px]">
+      <Batch className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[1fr_320px]">
         <div className="glass rounded-2xl p-6 sm:p-8">
           <ContactForm />
         </div>
@@ -43,7 +44,7 @@ export default async function ContactPage() {
           </div>
           <p className="text-xs text-muted-foreground">Messages are stored securely and only visible to me in the admin dashboard.</p>
         </aside>
-      </div>
+      </Batch>
     </>
   );
 }

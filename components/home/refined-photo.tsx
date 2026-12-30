@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 
 /** Number of blocks across the photo at each refinement step, timed with the wordmark stages. */
 const STEPS = [
@@ -12,7 +13,7 @@ const STEPS = [
 const DONE = 3500;
 
 /** Profile photo that starts as coarse blocks and sharpens as the data gets cleaner. */
-export function RefinedPhoto({ src, name }: { src: string; name: string }) {
+export function RefinedPhoto({ src, name, className }: { src: string; name: string; className?: string }) {
   const img = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const timers = useRef<number[]>([]);
@@ -53,7 +54,7 @@ export function RefinedPhoto({ src, name }: { src: string; name: string }) {
   }, [start]);
 
   return (
-    <div className="glow relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-40 sm:w-40 lg:h-48 lg:w-48">
+    <div className={cn("glow relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-40 sm:w-40 lg:h-48 lg:w-48", className)}>
       <Image ref={img} src={src} alt={name} width={384} height={384} loading="eager" onLoad={start} className="photo-wait h-full w-full object-cover" />
       <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full opacity-0 [image-rendering:pixelated]" />
     </div>

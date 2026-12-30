@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Briefcase, Compass, GraduationCap, Rocket, Target } from "lucide-react";
 import { getExperiences, getProfile, getSkills } from "@/lib/data";
 import { ExperienceTimeline } from "@/components/about/experience-timeline";
+import { RefinedPhoto } from "@/components/home/refined-photo";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { Markdown } from "@/components/markdown/markdown";
 import { ErrorBanner } from "@/components/ui/misc";
@@ -40,7 +41,7 @@ export default async function AboutPage() {
         <aside className="space-y-6">
           <div className="glass rounded-2xl p-6 text-center">
             {p.avatar_url ? (
-              <Image src={p.avatar_url} alt={p.full_name} width={160} height={160} className="mx-auto h-40 w-40 rounded-2xl object-cover" />
+              <RefinedPhoto src={p.avatar_url} name={p.full_name} className="mx-auto h-40 w-40 lg:h-40 lg:w-40" />
             ) : (
               <div className="mx-auto grid h-40 w-40 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-cyan-500 text-5xl font-bold text-white">
                 {p.full_name
@@ -57,13 +58,13 @@ export default async function AboutPage() {
           {p.interests.length > 0 && (
             <div className="glass rounded-2xl p-6">
               <p className="mb-3 text-sm font-semibold">Technical interests</p>
-              <div className="flex flex-wrap gap-2">
+              <Batch className="flex flex-wrap gap-2">
                 {p.interests.map((i) => (
                   <span key={i} className="rounded-full bg-secondary px-3 py-1 text-xs">
                     {i}
                   </span>
                 ))}
-              </div>
+              </Batch>
             </div>
           )}
           {Object.keys(groups).length > 0 && (

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { NotebookPen } from "lucide-react";
 import { getCategories, getFolders, getNotes, getNoteTags } from "@/lib/data";
 import { FolderCard } from "@/components/notes/folder-card";
+import { Batch } from "@/components/ui/batch";
 import { PageHeader } from "@/components/layout/page-header";
 import { FilterBar } from "@/components/layout/filter-bar";
 import { NoteCard } from "@/components/notes/note-card";
@@ -48,11 +49,11 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
         {hasFolders && (
           <section className="mb-14" aria-labelledby="folders-heading">
             <h2 id="folders-heading" className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Folders</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Batch className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {folders.data.map((f) => (
                 <FolderCard key={f.id} folder={f} />
               ))}
-            </div>
+            </Batch>
           </section>
         )}
         {hasFolders && notes.data.length > 0 && <h2 className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Other notes</h2>}
@@ -64,18 +65,18 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
             {pinned.length > 0 && (
               <section className="mb-12">
                 <h2 className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">Pinned</h2>
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <Batch className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {pinned.map((n) => (
                     <NoteCard key={n.id} note={n} />
                   ))}
-                </div>
+                </Batch>
               </section>
             )}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Batch className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((n) => (
                 <NoteCard key={n.id} note={n} />
               ))}
-            </div>
+            </Batch>
           </>
         )}
       </div>
